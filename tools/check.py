@@ -91,6 +91,8 @@ def hygiene() -> None:
         check(not path.is_symlink() and path.is_file(), f"Unexpected path {name}")
         text = path.read_text("utf8")
         check(not suspicious.search(text), f"Review possible sensitive data in {name}")
+        if path.suffix in (".yaml", ".yml"):
+            check(isinstance(yaml.safe_load(text), dict), f"Invalid YAML in {name}")
         if path.suffix == ".md":
             for link in re.findall(r"\[[^\]]*\]\(([^)]+)\)", text):
                 if link.startswith("https://"):
