@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="308" viewBox="0 0 1080 308">
+  <title>Dalil · دليل</title>
+  <rect width="1080" height="308" rx="22" fill="#0b2035"/>
+  <g fill="none" stroke="#52dec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(825 153)" stroke-width="1" opacity=".18">
+      <ellipse rx="138" ry="112" transform="rotate(-28)"/>
+      <ellipse rx="152" ry="122" transform="rotate(-26)"/>
+      <ellipse rx="166" ry="132" transform="rotate(-24)"/>
+      <ellipse rx="180" ry="142" transform="rotate(-22)"/>
+      <ellipse rx="194" ry="152" transform="rotate(-20)"/>
+      <ellipse rx="208" ry="162" transform="rotate(-18)"/>
+      <ellipse rx="222" ry="172" transform="rotate(-16)"/>
+      <ellipse rx="236" ry="182" transform="rotate(-14)"/>
+      <ellipse rx="250" ry="192" transform="rotate(-12)"/>
+      <ellipse rx="264" ry="202" transform="rotate(-10)"/>
+      <ellipse rx="278" ry="212" transform="rotate(-8)"/>
+      <ellipse rx="292" ry="222" transform="rotate(-6)"/>
+      <ellipse rx="306" ry="232" transform="rotate(-4)"/>
+      <ellipse rx="320" ry="242" transform="rotate(-2)"/>
+      <ellipse rx="334" ry="252" transform="rotate(0)"/>
+      <ellipse rx="348" ry="262" transform="rotate(2)"/>
+      <ellipse rx="362" ry="272" transform="rotate(4)"/>
+      <ellipse rx="376" ry="282" transform="rotate(6)"/>
+      <ellipse rx="390" ry="292" transform="rotate(8)"/>
+      <ellipse rx="404" ry="302" transform="rotate(10)"/>
+      <ellipse rx="418" ry="312" transform="rotate(12)"/>
+    </g>
+    <path d="M-5 252h436q40 0 70 -30l63 -63q27 -27 63 -27h80M627 132q36 0 65 29l44 44q30 30 65 30h293" stroke-width="2" opacity=".6"/>
+    <g fill="#0b2035">
+      <circle cx="319" cy="252" r="7"/><circle cx="627" cy="132" r="7"/><circle cx="1040" cy="235" r="7"/>
+    </g>
+    <path d="M578 51l-14 12 14 12m34 -24 14 12 -14 12m-11 -29 -12 34" stroke-width="4"/>
+    <text x="60" y="185" fill="#fff4dc" stroke="none" font-family="Helvetica,Arial,sans-serif" font-size="108" font-weight="bold">Dalil<tspan fill="#52dec9"> · </tspan>دليل</text>
+    <g transform="translate(825 153)">
+      <circle r="113" fill="#102c44" stroke-width="2"/>
+      <g id="quarter" stroke-width="2">
+      <path transform="rotate(0.0)" d="M0 -101v10"/>
+      <path transform="rotate(7.5)" d="M0 -101v4"/>
+      <path transform="rotate(15.0)" d="M0 -101v4"/>
+      <path transform="rotate(22.5)" d="M0 -101v10"/>
+      <path transform="rotate(30.0)" d="M0 -101v4"/>
+      <path transform="rotate(37.5)" d="M0 -101v4"/>
+      <path transform="rotate(45.0)" d="M0 -101v10"/>
+      <path transform="rotate(52.5)" d="M0 -101v4"/>
+      <path transform="rotate(60.0)" d="M0 -101v4"/>
+      <path transform="rotate(67.5)" d="M0 -101v10"/>
+      <path transform="rotate(75.0)" d="M0 -101v4"/>
+      <path transform="rotate(82.5)" d="M0 -101v4"/>
+      </g>
+      <use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+      <path d="M0 -80V80M-80 0H80" opacity=".4" stroke-width="1"/>
+      <g transform="rotate(36)" stroke="none">
+        <path d="M0 -88 24 0H-24Z" fill="#52dec9"/><path d="M0 88 24 0H-24Z" fill="#fff4dc"/>
+        <path d="M0 -88 24 0 0 88Z" fill="#0b2035" opacity=".24"/>
+        <circle r="12" fill="#0b2035"/><circle r="5" fill="#fff4dc"/>
+      </g>
+    </g>
+  </g>
+</svg>

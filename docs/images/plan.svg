@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>A route between milestones</title>
+  <rect width="64" height="64" rx="16" fill="#0b2035"/>
+  <g fill="none" stroke="#52dec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 47h29a8 8 0 0 0 0 -16H23a8 8 0 0 1 0 -16h14"/>
+    <path stroke="#fff4dc" d="M38 24V9l15 5 -15 5M11 42a5 5 0 1 0 .1 0"/>
+  </g>
+</svg>

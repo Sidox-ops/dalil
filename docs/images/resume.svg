@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Bookmark on a saved page</title>
+  <rect width="64" height="64" rx="16" fill="#0b2035"/>
+  <g fill="none" stroke="#52dec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 13H14v39h36V39M22 30h5m-5 10h13"/>
+    <path stroke="#fff4dc" d="M35 10h14v22l-7 -5 -7 5Z"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Open book</title>
+  <rect width="64" height="64" rx="16" fill="#0b2035"/>
+  <g fill="none" stroke="#52dec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 20Q21 12 9 15v33q12 -3 23 5 11 -8 23 -5V15q-12 -3 -23 5v33"/>
+    <path stroke="#fff4dc" d="M16 24l9 2m-9 6 9 2m14 -8 9 -2m-9 10 9 -2"/>
+  </g>
+</svg>

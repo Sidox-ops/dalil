@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="128" viewBox="0 0 660 128">
+  <title>Who does what</title>
+  <rect width="660" height="128" rx="22" fill="#0b2035"/>
+  <g fill="none" stroke="#52dec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(86 20)" d="M3 9h15l6 6h21v25H3ZM18 23l-6 6 6 6m12 -12 6 6 -6 6"/>
+    <text x="110" y="104" text-anchor="middle" fill="#fff4dc" stroke="none" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="21">Helper reads Git</text>
+    <path d="M185 44h70l-9 -8m9 8 -9 8" stroke-width="2" opacity=".7"/>
+    <path transform="translate(306 20)" d="M4 5h40v29H24L12 44V34H4ZM14 16h20M14 24h12"/>
+    <text x="330" y="104" text-anchor="middle" fill="#fff4dc" stroke="none" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="21">Agent explains</text>
+    <path d="M405 44h70l-9 -8m9 8 -9 8" stroke-width="2" opacity=".7"/>
+    <path transform="translate(526 20)" d="M3 7h42v34H3ZM11 17l7 7 -7 7m13 0h12"/>
+    <text x="550" y="104" text-anchor="middle" fill="#fff4dc" stroke="none" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="21">You run tests</text>
+  </g>
+</svg>

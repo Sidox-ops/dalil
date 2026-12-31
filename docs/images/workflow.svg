@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="128" viewBox="0 0 880 128">
+  <title>A review with Dalil</title>
+  <rect width="880" height="128" rx="22" fill="#0b2035"/>
+  <g fill="none" stroke="#52dec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(86 20)" d="M10 15v18m0 -18a5 5 0 1 0 -.1 0m.1 18a5 5 0 1 0 .1 0M38 16a5 5 0 1 0 -.1 0M38 16Q38 28 24 28T15 37"/>
+    <text x="110" y="104" text-anchor="middle" fill="#fff4dc" stroke="none" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="21">Pick a change</text>
+    <path d="M185 44h70l-9 -8m9 8 -9 8" stroke-width="2" opacity=".7"/>
+    <path transform="translate(306 20)" d="M4 5h40v29H24L12 44V34H4ZM14 16h20M14 24h12"/>
+    <text x="330" y="104" text-anchor="middle" fill="#fff4dc" stroke="none" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="21">Ask Dalil</text>
+    <path d="M405 44h70l-9 -8m9 8 -9 8" stroke-width="2" opacity=".7"/>
+    <path transform="translate(526 20)" d="M31 19a14 14 0 1 1 -28 0 14 14 0 1 1 28 0M27 29l14 14M11 19h12m-6 -6v12"/>
+    <text x="550" y="104" text-anchor="middle" fill="#fff4dc" stroke="none" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="21">Trace the diff</text>
+    <path d="M625 44h70l-9 -8m9 8 -9 8" stroke-width="2" opacity=".7"/>
+    <path transform="translate(746 20)" d="M5 32 30 7l9 9 -25 25 -11 2ZM24 13l9 9M27 36l6 6 12 -14"/>
+    <text x="770" y="104" text-anchor="middle" fill="#fff4dc" stroke="none" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="21">Edit and test</text>
+  </g>
+</svg>

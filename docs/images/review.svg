@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Magnifier over a diff</title>
+  <rect width="64" height="64" rx="16" fill="#0b2035"/>
+  <g fill="none" stroke="#52dec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 12H12v40h24M19 22h8m-8 12h8m-4 -4v8"/>
+    <path stroke="#fff4dc" d="M51 31a10 10 0 1 1 -20 0 10 10 0 1 1 20 0M48 38l8 9"/>
+  </g>
+</svg>
