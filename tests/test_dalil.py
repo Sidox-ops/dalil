@@ -361,3 +361,41 @@ class Dalil(unittest.TestCase):
         with patch.object(observe, 'run', side_effect=list(map(json.dumps, [meta, [row], after]))):
             with self.assertRaises(ValueError):
                 observe.scope(self.repo, args, {})
+
+    def test_lock_preserves_snapshot(self):
+        self.init()
+        file = next(self.home.glob('*.json'))
+        before = file.read_bytes()
+        file.with_suffix('.lock').mkdir()
+        self.cli('resume', fail=True)
+        self.assertEqual(before, file.read_bytes())
+
+    def test_disallow_repository_binary_even_from_subdirectory(self):
+        from dalil_core.git import executable
+        folder = self.repo / 'bin'
+        folder.mkdir()
+        binary = folder / ('git.exe' if os.name == 'nt' else 'git')
+        binary.touch(mode=0o755)
+        with patch.dict(os.environ, PATH=str(folder)):
+            self.assertIsNone(executable('git', self.repo / 'child'))
+
+    def test_contracts(self):
+        try:
+            from jsonschema import Draft202012Validator
+        except ModuleNotFoundError:
+            self.skipTest('development dependency jsonschema required')
+
+        def validate(kind, instance):
+            raw = (SKILL / 'assets/schemas' / (kind + '.json')).read_bytes()
+            Draft202012Validator(json.loads(raw)).validate(instance)
+
+        self.commit()
+        self.init()
+        scope = self.cli('review-scope')
+        report = dict(snapshot=scope['snapshot'], reviewed=scope['covered'], complete=True,
+                      summary='Reviewed a single file', observations=['One invariant'])
+        validate('report', report)
+        self.cli('record-review', '--revision', '1', data=report)
+        saved = self.cli('export-state', '--confirm')
+        validate('state', saved)
+        validate('event', saved['reviews'][0])

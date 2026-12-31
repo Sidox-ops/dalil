@@ -144,6 +144,12 @@ def main() -> Json | list[Json]:
         path = project
     common = val(path, "rev-parse", "--path-format=absolute", "--git-common-dir") if top else None
     require(not top or common, "Git common directory unavailable")
+    if common:
+        # Keep distinct bare or externally managed common directories separate.
+        store = Path(common).resolve()
+        identity = store.parent if store.name == ".git" else store
+    else:
+        identity = path
     if action == "inspect":
         return dict(**scan(path), git=inventory(path) if top else None)
     if action in ("record-review", "review-scope"):
@@ -151,7 +157,7 @@ def main() -> Json | list[Json]:
 
     try:
         home = state.root(path)
-        ident = key(str(Path(common).resolve().parent if common else path))
+        ident = key(str(identity))
         file = home / (ident + ".json")
         saved = state.load(file)
     except (ValueError, OSError, KeyError, TypeError, RecursionError) as error:

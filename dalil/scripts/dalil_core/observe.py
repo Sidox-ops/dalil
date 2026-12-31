@@ -7,7 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .common import SECRET, Json, key, require, sensitive
-from .git import Entry, blob, delta, git, local, oid, run, tree, val, working
+from .git import Changes, Entry, blob, delta, git, local, oid, run, tree, val, working
 
 LIMITS = {"quick": (5, 6000), "standard": (20, 24000), "deep": (80, 90000)}
 
@@ -21,14 +21,20 @@ def github(path: Path, pr: str, budget: int) -> tuple[Json, list[Json]]:
         return json.loads(run(["gh", "api", "--hostname", "github.com", "--method", "GET", url], path))
 
     meta = get()
+    if not isinstance(meta, dict):
+        raise ValueError
     count = meta["changed_files"]
     rows = []
     for page in range(1, min(30, (count + 99) // 100) + 1):
         batch = get(f"/files?per_page=100&page={page}")
+        if not isinstance(batch, list):
+            raise ValueError
         rows.extend(batch)
         if len(batch) < 100 or len(rows) >= budget:
             break
     after = get()
+    if not isinstance(after, dict):
+        raise ValueError
     require(count == after["changed_files"] and all(
         meta[x]["sha"] == after[x]["sha"] for x in ("head", "base")
     ), "PR changed during read")
@@ -158,6 +164,7 @@ def scope(path: Path, args: argparse.Namespace, state: Json) -> tuple[Json, Json
         reason = "GitHub net patches, " + meta["state"]
     else:
         ref, head, base, reason = revisions(path, args, cursors)
+        changes: Changes
         if args.wip:
             changes = working(path, head)
         else:

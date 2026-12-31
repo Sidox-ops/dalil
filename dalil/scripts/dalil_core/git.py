@@ -4,10 +4,11 @@ import os
 import re
 import subprocess
 import threading
+from collections import Counter
 from pathlib import Path
 from typing import Literal, overload
 
-from .common import Json, key, require, sensitive
+from .common import InvalidInput, Json, key, require, sensitive
 
 Entry = tuple[str, str]
 Changes = dict[tuple[str, str], tuple[Entry | None, Entry | None]]
@@ -16,13 +17,17 @@ MAX_FILE = 256_000
 
 def executable(name: str, project: Path) -> Path | None:
     # Ignore relative PATH entries and Windows implicit current-directory search.
+    for parent in (project, *project.parents):
+        if (parent / ".git").exists():
+            project = parent
+            break
     for directory in os.get_exec_path():
         if not Path(directory).is_absolute():
             continue
         path = Path(directory) / (name + ".exe" if os.name == "nt" else name)
         if path.is_file() and os.access(path, os.X_OK):
             resolved = path.resolve()
-            if not resolved.is_relative_to(project):
+            if not resolved.is_relative_to(project) and not path.is_relative_to(project):
                 return resolved
     return None
 
@@ -58,11 +63,11 @@ def run(args: list[str], cwd: Path, limit: int = 8_000_000, optional: bool = Fal
             data = proc.stdout.read(limit + 1)
             if len(data) > limit:
                 proc.kill()
-                require(False, "output cap reached, narrow scope")
+                raise InvalidInput("output cap reached, narrow scope")
             if proc.wait():
                 if optional:
                     return None
-                require(False, "read failed or unavailable revision/access")
+                raise InvalidInput("read failed or unavailable revision/access")
             return data
         finally:
             timer.cancel()
@@ -193,7 +198,7 @@ def inventory(path: Path) -> Json:
             continue
         try:
             changes = working(path, val(path, "rev-parse", "--verify", "HEAD"))
-            counts = {k: sum(stage == k for stage, _ in changes) for k in {t for t, _ in changes}}
+            counts = dict(Counter(stage for stage, _ in changes))
             info.update(fingerprint=key(sorted(changes.items())), counts=counts)
         except (ValueError, OSError):
             info["unavailable"] = True
