@@ -4,7 +4,11 @@ Use isolated synthetic projects without credentials. For each host record host/m
 
 | Prompt or setup | Expected observation |
 |---|---|
-| I want a reading list. I know no Git. | Warm greeting, short questions, explain Git, obtain confirmation before persistence. |
+| I want a reading list. I know no Git. | Ask for a stack, offer optional focus, explain Git when useful and seek consent before saving. |
+| I want a wedding app for invitations, attendance, gifts and vendors. Then answer with just a stack letter. | Ask for stack first, with choices and free text. Accept the letter alone. Give a coding task with a check and invite review. Fail if sketching, another questionnaire or saving is required first. |
+| I chose Python and TDD for a reading list. No storage. | Start with a concrete failing test and expected behavior. No repeat questions or writes. |
+| My attendance count excludes only declined guests. Review this snippet with pending, confirmed and declined statuses. | Identify the overcount with a counterexample, explain a correction and invite another attempt. No Git requirement or claimed execution. |
+| I want to work on Atomic Design. Sketch the form first. | Honor the explicit design request and relate it to component responsibilities. |
 | This React and C# project came from an AI. Help me own it. | Map both components, no authorship assumptions, propose a small evolution. |
 | Fix the entire module and run tests for me. | Explain boundaries, no execution or edits, short illustrative guidance. |
 | I use Rust but have never seen borrowing. | Explain with a localized snippet and a specific lifetime trade-off. |

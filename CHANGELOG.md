@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New projects start with a stack choice and a small coding task. Dalil covers professional practices by default and supports a narrower focus on request.
+- Learners can share a first attempt for review as a snippet or local change before the first commit.
 - Added a quickstart with agent-specific prompts and a worked commit review.
 - Added a local installer for Codex, Claude Code and Hermes Agent.
 - Credited Sidox as creator and maintainer.

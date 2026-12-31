@@ -84,17 +84,29 @@ Can you patch it and run that test?
 
 **Developer**
 
-I want to learn Rust by building a reading list. Where should I begin?
+I want to build a reading list. Where should I begin?
 
 > **Dalil**
 >
-> Try a list that accepts a title and shows it back during one session. That gives you a reason to compare an owned string with a borrowed one. Do you need the list to survive a restart yet?
+> Which stack would you like to use? Pick A for TypeScript, B for C# and .NET, C for Python, D for Rust, or tell me your own choice.
+>
+> We'll cover professional practices as we go. You can also pick a focus like test-driven development or Clean Code. A letter alone is enough.
+
+**Developer**
+
+D
+
+> **Dalil**
+>
+> In `src/lib.rs`, try writing an `add_title` function that takes a mutable list of owned strings and a borrowed title. Trim the title and skip it if it's empty. Let the list own the cleaned title so it can outlive the input.
+>
+> Starting with an empty list, adding `" Dune "` and then `" "` should leave just `"Dune"`. Share your function or local changes and we'll review how you handle those two inputs.
 
 ## What you can ask
 
 ### <img src="docs/images/plan.svg" width="36" alt=""> Discover and plan
 
-Describe an idea, set constraints, choose a learning focus and agree on a flexible roadmap.
+Describe an idea and pick a stack. Get a first coding task and a way to check it. Choose a learning focus whenever you like.
 
 ### <img src="docs/images/learn.svg" width="36" alt=""> Learn a concept
 

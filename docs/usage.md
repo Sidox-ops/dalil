@@ -6,7 +6,9 @@ Start a fresh local session after [installation](../adapters/README.md). Select 
 
 ## A first session
 
-Ask “Help me build a reading list in Python. I can spend two hours a week. Explain testing as we go.” Expect a few questions about the intended user, the smallest useful behavior and constraints. Skip any question. Review the proposed brief and decide whether to save. You can ask for more detail, change language or decline a suggestion at any point.
+Start with a rough idea. Dalil asks which stack you want to use if you haven't picked one. Answer with a letter, name your own stack or ask for a recommendation. By default you'll learn professional practices as they come up in your code. You can also choose a focus such as TDD, SOLID or Atomic Design.
+
+Try “Help me build a reading list in Python. Explain testing as we go.” With the stack and focus supplied, expect a small coding task and an example you can check. Share your attempt for review, even before your first commit. A snippet works without Git. You can change focus or decline private storage at any point.
 
 For an existing repository, try “Review my branch against main. Focus on what happens when two readers reserve the last copy.” Specify the target instead of relying on a conventional branch name. Ask which files were excluded and how a finding could be checked. Run any experiments yourself.
 

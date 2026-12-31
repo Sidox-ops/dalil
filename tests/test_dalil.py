@@ -72,10 +72,31 @@ class Dalil(unittest.TestCase):
     def test_new_and_existing(self):
         self.repo = self.root / 'new'
         self.repo.mkdir()
+        self.assertFalse(self.cli('review-scope', '--wip', fail=True)['saved'])
         self.init()
         self.assertFalse(any(self.repo.iterdir()))
         self.git('init', '-q')
         self.assertEqual(self.cli('resume')['brief'], 'Learn by building')
+
+    def test_first_attempt_before_first_commit(self):
+        self.write('books.py', 'def add_title(title): pass')
+        before = self.contents()
+        scope = self.cli('review-scope', '--wip')
+        self.assertEqual(scope['covered'], ['untracked:books.py'])
+        self.assertIsNone(scope['revision'])
+        self.assertFalse(self.home.exists())
+        self.assertEqual(self.contents(), before)
+
+    def test_optional_focus_on_resume(self):
+        self.cli('init-state', '--confirm', data={'brief': 'Reading list', 'stack': ['Python']})
+        current = self.cli('resume')
+        self.assertEqual(current['focus'], [])
+        for expected in (['TDD', 'DDD'], []):
+            self.cli('update-roadmap', '--confirm', '--revision', str(current['revision']),
+                     data={'focus': expected})
+            current = self.cli('resume')
+            self.assertEqual(current['focus'], expected)
+            self.assertEqual(current['stack'], ['Python'])
 
     def test_branches(self):
         a = self.commit()

@@ -153,7 +153,7 @@ def main() -> Json | list[Json]:
     if action == "inspect":
         return dict(**scan(path), git=inventory(path) if top else None)
     if action in ("record-review", "review-scope"):
-        require(args.pr or top, "Git unavailable, use design coaching")
+        require(args.pr or top, "Local Git scope unavailable. Ask for a snippet or diff to review.")
 
     try:
         home = state.root(path)
