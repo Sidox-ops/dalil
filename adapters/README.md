@@ -1,13 +1,47 @@
-# Host integration
+# Installing Dalil
 
-Copy the **dalil** directory intact only when you choose to install it. Use a personal skills location outside the learner project. Do not copy test fixtures or development docs. Start a fresh session or reload skills according to the host. Point the agent at the chosen project and keep DALIL_HOME private. If a location already exists, back it up and compare changes before updating.
+Use the same `dalil/` tree on each host. Only Codex uses the optional UI hints in `agents/openai.yaml`. The shared entry point is `SKILL.md`. These instructions cover local CLI installations. Hosted sessions may have separate skill stores, permissions and filesystems.
 
-| Host | Typical personal location | Explicit use |
+## Verify the package
+
+Keep the archive and checksum together in a fresh directory. Compare the digest against the trusted release. A checksum detects corruption and cannot authenticate a compromised publisher.
+
+- Linux · `sha256sum -c SHA256SUMS`
+- macOS · `shasum -a 256 -c SHA256SUMS`
+- PowerShell · Compare `Get-FileHash .\dalil-v0.1.0-beta.1.zip -Algorithm SHA256` with `Get-Content .\SHA256SUMS`.
+
+Extract the ZIP into a new directory. A GitHub source archive has an extra repository directory. Locate the inner `dalil/SKILL.md`. Review the instructions and scripts. Install outside the learner's repository.
+
+## Choose a host
+
+From the directory directly containing `dalil/`, choose one destination. On Windows, `~` denotes your user home. Respect custom profile directories.
+
+| Host and upstream documentation | Personal destination parent | Discovery check |
 | --- | --- | --- |
-| Codex | ~/.agents/skills/dalil/ | `$dalil Review my working tree` |
-| Claude Code | ~/.claude/skills/dalil/ | `/dalil Review my working tree` |
-| Hermes Agent | ~/.hermes/skills/dalil/ under the active profile | `/dalil Review my working tree` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills` | Start a new session and select `$dalil`. |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | Check the slash menu for `/dalil`. Use the active Claude configuration directory if customized. |
+| [Hermes Agent](https://hermesagent.com/docs/user-guide/features/skills) | `$HERMES_HOME/skills`, normally `~/.hermes/skills` | Use the active profile, check `hermes skills list` and restart or use `/reload skills`. Invoke `/dalil`. |
 
-If automatic discovery fails, ask the agent to read the installed SKILL.md explicitly. Use bounded, read-only host permissions and isolated Python. A chat-only host can discuss design but must disclose that it cannot see local changes or remember private state. If stdin or private writes are forbidden, avoid persistence. Shared state requires the same canonical project and private storage paths. Test tone, explicit invocation, CLI reads and non-mutation in a disposable project before relying on an integration.
+For example, to copy into Codex on macOS or Linux, replace the parent for the other hosts as needed.
 
-Host references: [Codex](https://developers.openai.com/codex/skills/), [Claude Code](https://code.claude.com/docs/en/skills), [Hermes](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/skills.md).
+```sh
+parent="$HOME/.agents/skills"
+mkdir -p "$parent" && test ! -e "$parent/dalil" && cp -R dalil "$parent/"
+python3 -I -B "$parent/dalil/scripts/dalil.py" doctor
+```
+
+In PowerShell use the corresponding parent.
+
+```powershell
+$parent = Join-Path $HOME ".agents/skills"
+New-Item -ItemType Directory -Force -Path $parent | Out-Null
+if (Test-Path "$parent/dalil") { throw "Back up the existing skill first" }
+Copy-Item -Recurse ./dalil -Destination $parent
+py -3 -I -B "$parent/dalil/scripts/dalil.py" doctor
+```
+
+Confirm the skill comes from the intended path. Watch for project overrides, duplicate names and disabled skills. Ask about a synthetic project first. If discovery fails, verify there is exactly one `dalil` directory below the parent, check policy settings and restart. You can explicitly point the agent to the trusted manifest for a manual trial. Chat-only use cannot inspect local files or guarantee persistence.
+
+## Upgrade or remove
+
+Export state privately before upgrades. Back up the old folder outside any skill directory. Replace the whole folder to avoid stale scripts, restart and repeat the check. To uninstall, remove only the installed skill folder. Manage [private state](../docs/usage.md) separately, preferably before uninstalling.

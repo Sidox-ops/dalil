@@ -1,17 +1,36 @@
-# Dalil V1 validation
+# V1 audit and validation
 
-The portable source was exercised on Linux with Python 3.12.16 and Git 2.56.1. The bundled run log contains 18 passing tests. The skill manifest passed the standard quick validator. A Codex CLI 0.172.0-alpha.2 app-server skills/list call detected the manifest in a temporary discovery fixture. Full Codex conversation execution was blocked by the nested runtime's read-only filesystem and sandbox limitations. Claude Code and Hermes were unavailable. Windows, macOS and Python 3.10 have not been exercised. The GitHub adapter was exercised with synthetic GET responses only. No project or public account was modified.
+The [original test log](baseline.txt) belongs to the supplied archive. The initial 18 tests also passed locally on macOS with Python 3.14.3 and Git 2.50.1 before changes. This baseline does not certify the packaged beta.
 
-## Evidence
+## Changes supported by the audit
 
-- Temporary repositories cover no Git, unborn HEAD, new projects, multiple branches, branch archival, amend, rebase, squash, linked worktrees, detached HEAD, WIP layers, Unicode paths, secret exclusion, preferences, ignored findings, stale revision, scope mutation, partial reads, JSON corruption and unsafe storage. Non-mutation checks include working files, index and refs.
-- The catalogue and example paths were checked along with prerequisite graph integrity and discovery of all four stack markers. These are structural checks. Framework example compilation and expert review of the course material remain unverified.
-- Simulated GitHub responses cover complete, repeated and truncated listings. No authenticated live request was made. CLI tests do not prove model behavior. See SCENARIOS.md for the pending model and host acceptance trials.
-- Synthetic budget comparison after one edit in 26 small files emitted 11,352 JSON characters for a full read and 416 for an incremental read. Both returned the seeded changed line. This measures scope payload only. No model-token, latency or finding-recall guarantee follows. Detailed command counts and model recall await host trials.
+| Observation | Correction | Evidence |
+| --- | --- | --- |
+| The CLI mixed storage, input validation, Git and review logic. | Separate typed modules and explicit imports, with one JSON entry point. | Command and export contract tests |
+| Storage permissions were checked too late for reads. Snapshots could be copied to the wrong project key. | Check access before reading, verify identity and bound input and snapshot sizes. | Private permissions, mismatched key, lock and corruption tests |
+| An inventory scanned other declared worktrees. CLI resolution could select a project binary. | Limit file scans to the selected checkout and reject in-project executables. | Worktree, executable lookup and non-mutation tests |
+| Per-line masking could leave part of a multiline secret. Renamed files could disclose previous sensitive content. | Withhold suspect patches and obscure sensitive labels. | Synthetic key, path and PR rename tests |
+| Empty or zero scope arguments could silently fall back to another review. An omitted label could be reported as read. | Require valid bounds, exact branch refs and actual patch labels. | Input, partial review and report tests |
+| The catalogue and report schemas missed examples and observations. Distribution had no reproducibility gate. | Validate schemas, cards, dependency graph, version, ZIP entries and bytes. | Contract, catalogue and altered archive checks |
 
-## Known limitations
+## Evidence and how to repeat it
 
-- A pure Python raw-byte comparison avoids Git content conversion. Git attributes, sparse checkouts, executable flags, CRLF normalization, submodules, links, conflicts and large files can lead to conservative extra entries or partial coverage. A WIP scan reads eligible tracked files locally to detect changes and can be costly. A sensitive tracked file may require a partial WIP review even if unchanged. Objects unavailable offline cannot be reviewed. Large listings or worktrees can reach safety limits and require a smaller checkout or user-provided diff.
-- Review reuse is scoped to a branch, worktree or PR. Reconciliation across scopes and semantic deduplication require mentor judgment. Partial reports do not advance cursors. No reconstruction of previous uncommitted content from hashes. Renames, disappearing commits, history rewrites and moved clones can require user confirmation or a fresh baseline.
-- Private storage has no cloud backup or application-layer encryption. Summaries, branch names and file labels are metadata. Redaction uses heuristics, and credentials must never be supplied to Dalil. The host controls tool permissions and data handling. Use isolation for untrusted projects. The state version is 1. No previous release to migrate. Corruption handling is fail-closed with manual restoration. A stale lock requires manual inspection.
-- No assessment of name availability. MIT remains a draft pending owner confirmation. No publication or installation was performed.
+The expanded suite passed 31 tests locally on macOS with Python 3.11.16 and the development schema validator. The [CI workflow](../.github/workflows/ci.yml) tests the source with development dependencies on Linux. It separately rebuilds, verifies, extracts and tests the distribution on Linux, macOS and Windows with Python 3.10 and 3.14. The schema contract test skips when jsonschema is absent. The POSIX mode test skips on Windows. See [run history](https://github.com/Sidox-ops/dalil/actions/workflows/ci.yml) for results by commit and [contributor commands](../CONTRIBUTING.md) to reproduce them.
+
+Fixtures use real temporary Git repositories. They cover empty projects, staged and unstaged layers, Unicode paths, linked worktrees, detached heads, branch removal, amend, rebase, squash, revision conflicts and partial reads. The efficiency test compares JSON size for a synthetic single-file change against a full review. It does not measure teaching quality, model tokens or recall.
+
+## Local host discovery on macOS
+
+Each trial used an isolated temporary home and a copy of the skill. No learner files or authenticated model conversations were required.
+
+| Host version | Observed result | Remaining work |
+| --- | --- | --- |
+| Codex CLI 0.180.0 | App server `skills/list` returned enabled `dalil` from the personal skills directory. | Conversation, permission and persistence trials |
+| Claude Code 2.1.97 | Local stream initialization registered the `dalil` command and description. | Slash invocation through a live model |
+| Hermes Agent 0.21.6+726.g7bc0508 | `skills list` displayed the local entry. The installed command scanner independently returned `/dalil`. Temporary runtime preparation reported a dependency error. | Clean CLI startup in a new profile and an end-to-end conversation |
+
+The bundled Skill Creator quick validator accepted the manifest. Host discovery does not demonstrate that a model respects constraints. Complete the [acceptance protocol](SCENARIOS.md) for each host and model before claiming behavioral compatibility.
+
+## Residual limitations
+
+GitHub PR tests use simulated GET responses. Real PR permissions, rate limits and large paginated diffs need authorized trials. Static inspection cannot establish test results, development order, authorship or runtime safety. Renames and cross-scope finding reconciliation still require judgment. No framework snippets were compiled. Secret and private data scans can miss unfamiliar patterns. Review [security guidance](../SECURITY.md) and [operational limits](../docs/architecture.md) before use.

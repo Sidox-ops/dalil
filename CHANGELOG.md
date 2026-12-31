@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0-beta.1 — prepared for private review
+
+First packaged beta of the V1 mentoring scope.
+
+- One portable Agent Skill for project discovery, planning, explanations and static reviews. Includes 16 engineering cards, four stack packs and four short examples.
+- Local opt-in snapshots with preferences, review cursors, findings and explicit export or deletion. Added identity and permission checks before returning saved data.
+- Isolated Git plumbing, bounded raw-byte reads and explicit GitHub PR requests. Broadened secret filtering and limited local file scans to the selected checkout.
+- Added regression tests, manifest and catalogue validation, deterministic ZIP packaging with SHA-256 and a Linux, macOS and Windows workflow.
+- Added English installation, usage, architecture, security and contribution guides. Adopted the MIT license.
+
+See [validation evidence](evals/REPORT.md) for what has been tested. Full host conversations and live GitHub PR reviews remain outstanding.

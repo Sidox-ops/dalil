@@ -1,36 +1,68 @@
 # Dalil · دليل
 
-A patient engineering mentor for people learning through their own software projects. The host model teaches and reviews. The local Python helper computes review scopes and stores small private summaries. No background process, Dalil account, telemetry or inference API is required.
+Dalil is a software engineering mentor for people learning through a project they own. Ask for help choosing a first feature, understanding a design decision or reviewing a change. Dalil explains the evidence and suggests a next step. You write the code, run your tests and decide what to ship.
 
-## Try it
+The same [Agent Skill](https://agentskills.io/specification) works from a single folder. The host model teaches in your language. A small Python helper reads Git and can remember an agreed plan outside your project. There is no Dalil service, account, background watcher or telemetry.
 
-1. Extract the archive. Keep the source distribution outside the learner's repository. Use a trusted Python 3.10+ and modern Git on PATH. The optional GitHub reader requires an already authenticated official gh CLI. Check the interpreter, Git and gh paths before reviewing unfamiliar code.
-2. Run `python3 -I -B dalil/scripts/dalil.py doctor` from the extracted directory. On Windows substitute `py -3` for `python3`. Use the absolute installed script path from other directories.
-3. Follow [host instructions](adapters/README.md) to make the single dalil folder available to your chosen host. No installation runs automatically.
-4. Ask “Dalil, I want to build a reading list in Python and understand testing. Help me choose a small first feature.” For existing code try “Dalil, review my local changes. I care about error handling and performance.” Ask for a warmer, neutral or direct tone anytime.
-5. On a later visit ask “Dalil, what changed on my branches?” The mentor checks state when invoked. It will never react automatically to a push. You choose how to proceed.
+## A review in practice
 
-## How it works
+An illustrative exchange with a developer changing a reading list API follows.
 
-The host reads dalil/SKILL.md, loads narrowly selected references, calls the helper and explains its findings. No framework packages are required. The catalogue contains sixteen cross-cutting cards, four stack cards and four language examples. Use `topics --topic testing` to explore a subset. See [the CLI guide](dalil/references/workflows.md) for all commands and payloads.
+> **Developer** · I added a list endpoint. Can you review my uncommitted changes? I'm learning about authorization.
+>
+> **Dalil** · In the staged change to `list_books`, the query selects every book. The route checks that someone signed in, but I can't see a check that a book belongs to that person. Could one reader see another reader's titles? Trace where the current user's ID enters the query. A useful test case has two readers with one book each. I read the diff only and haven't run your tests.
+>
+> **Developer** · Can you patch it and run that test?
+>
+> **Dalil** · I'll leave the edit and test run to you. Start by writing down which titles the first reader should receive. If you share your revised query, we can check where it enforces that rule.
 
-For a first read without opting into persistence, run the following from the extracted directory, replacing the project path.
+Starting from an empty folder works too.
+
+> **Developer** · I want to learn Rust by building a reading list. Where should I begin?
+>
+> **Dalil** · Try a list that accepts a title and shows it back during one session. That gives you a reason to compare an owned string with a borrowed one. Do you need the list to survive a restart yet?
+
+## Install a local skill
+
+Download the versioned skill ZIP and `SHA256SUMS` from the [release page](https://github.com/Sidox-ops/dalil/releases) when available, or use the `dalil/` folder in a trusted checkout. Extract outside the project. Copy that entire folder to **one** personal location below, preserving its name. Protect or back up an existing installation first.
+
+| Local host | Place the manifest here | Try this in a fresh session |
+| --- | --- | --- |
+| OpenAI Codex | `~/.agents/skills/dalil/SKILL.md` | `$dalil Help me plan a first feature.` |
+| Claude Code | `~/.claude/skills/dalil/SKILL.md` | `/dalil Review my staged and unstaged changes.` |
+| Hermes Agent | `~/.hermes/skills/dalil/SKILL.md` in the default profile | `/dalil Explain my last commit.` |
+
+Local discovery was tested on macOS for each host. **Full mentoring conversations remain unverified.** See [installation and verification](adapters/README.md) for profile overrides, Windows, checksums and removal, and [test evidence](evals/REPORT.md) for versions and limitations.
+
+Use trusted Python 3.10+ and Git 2.35+ for local reviews. No runtime packages are needed. From the directory containing the extracted folder, run the following check. On Windows replace `python3` with `py -3` using an appropriate interpreter.
 
 ```sh
+python3 -I -B dalil/scripts/dalil.py doctor
+```
+
+## What you can ask
+
+- **Discover and plan** · Describe an idea, set constraints, choose a learning focus and agree on a flexible roadmap.
+- **Learn a concept** · Explore 16 engineering topics with prerequisites, plus TypeScript, C#, Python and Rust packs. Ask for a warm, neutral or direct explanation.
+- **Review a change** · Compare local work, a commit, a branch or an explicitly identified GitHub PR. Get prioritized observations, evidence, uncertainty and follow-up questions.
+- **Resume** · With permission, keep short summaries, findings, preferences and review positions locally. Return after a branch switch or rewrite. You can also stay stateless.
+
+Try the read-only helper directly from the extracted directory. It returns JSON evidence. The teaching happens in the agent.
+
+```sh
+python3 -I -B dalil/scripts/dalil.py topics --topic testing
 python3 -I -B dalil/scripts/dalil.py inspect --repo "/path/to/project"
 python3 -I -B dalil/scripts/dalil.py review-scope --repo "/path/to/project" --wip
 ```
 
-A committed branch scope with no prior cursor or explicit base compares the full tree. Prefer --base with the agreed target first. Scope selection defaults to 20 files and 24,000 patch characters. Quick uses 5 and 6,000. Deep uses 80 and 90,000. Metadata, the model's answer and surrounding context are additional. Filters, redactions or truncation make coverage partial. Complete review cursors advance only after an explicit report with the current snapshot, revision and complete label list. A digest identifies a scope, it cannot verify human comprehension or model accuracy. Status reads the last saved inventory, resume refreshes it.
+## Boundaries and privacy
 
-## Privacy and safety
+Dalil never edits a learner's project or runs its code, tests, builds, dependency installers or hooks. Its Git view is static. A partial patch, missing object or stale remote reference can hide relevant context. A completed review records coverage, with no guarantee of correctness or test success. Languages outside the four packs receive general guidance.
 
-Grant read-only access to the project and write access only to a private, persistent data directory. Host-enforced isolation matters. Text instructions alone cannot constrain a tool-capable model. Use trusted host binaries and an isolated environment for unknown repositories. Read the host's data policy before exposing private source. Raw code appears in transient scope output. Avoid logging stdout. Secret detection is best effort. Never type secrets, source or complete diffs in saved summaries.
+Use a read-only mount and restrict host tools, especially for unfamiliar projects. The host can see source in tool output and may send it to a model provider. Check its data policy first. Secret detection is heuristic. Keep raw output out of logs. Only explicit PR reads require network access from the helper, through an already authenticated GitHub CLI. Private state is local plaintext. See [security and reporting](SECURITY.md) and [usage and data controls](docs/usage.md).
 
-The default location is `$XDG_DATA_HOME/dalil` or `~/.local/share/dalil` on Unix and `%LOCALAPPDATA%/Dalil` on Windows. Set DALIL_HOME to a dedicated absolute path outside any repository, local and private (0700 on Unix). A single versioned JSON snapshot per project keeps reviews, metadata, observations and plan consistent on replacement. A directory lock prevents concurrent writes. There is no cross-device sync. Global preferences require --remember and --reuse. To forget them, remove only the private preferences.json manually. To erase one project use delete-state after checking the revision and confirming. Use export-state privately before upgrades. Old reviews and resolved issues are compacted by count. Open findings stay available.
+## Develop Dalil
 
-If a lock remains after an interruption, ensure all writers have stopped and back up the directory before clearing the empty lock manually. Restore corrupted state from your own backup or use another private location. Version 1 rejects unknown schema versions and has no legacy format to migrate. Use stateless mentoring where storage or Git is unavailable.
- 
-## Engineering and release
+Run `python3 -B -m unittest discover -s tests -v` in a trusted **Dalil checkout**. The suite creates disposable repositories. See [contribution guidelines](CONTRIBUTING.md) to add a pack or reproduce the release checks.
 
-Run `python3 -B -m unittest discover -s tests -v` from this distribution. Tests create temporary repositories and never invoke learner code. See [validation and limitations](evals/REPORT.md) and [host scenarios](evals/SCENARIOS.md). All references are English. Answer in the learner's language. Scope is V1 only. The MIT text is a proposed license pending owner confirmation before public release. No external publication or name clearance is implied.
+[Architecture and decisions](docs/architecture.md) · [CLI reference](dalil/references/workflows.md) · [Evaluation scenarios](evals/SCENARIOS.md) · [Changelog](CHANGELOG.md) · [V1 roadmap](ROADMAP.md) · [MIT license](LICENSE)
