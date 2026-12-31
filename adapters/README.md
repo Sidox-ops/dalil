@@ -1,8 +1,21 @@
 # Installing Dalil
 
+For a first install and a guided exercise, start with the [quickstart](../docs/quickstart.md).
+
 Use the same `dalil/` tree on each host. Only Codex uses the optional UI hints in `agents/openai.yaml`. The shared entry point is `SKILL.md`. These instructions cover local CLI installations. Hosted sessions may have separate skill stores, permissions and filesystems.
 
-## Verify the package
+## Install with the CLI
+
+Use Node.js 22+ and Python 3.10+. From a trusted Dalil checkout, run `node bin/dalil.cjs install codex`, `node bin/dalil.cjs install claude` or `node bin/dalil.cjs install hermes`. The installer uses the personal destination below, honors `CLAUDE_CONFIG_DIR` and `HERMES_HOME`, and runs the skill's doctor check. Add `--skills-dir "/path/to/profile/skills"` to choose a different parent. Start a new agent session once the installer reports success. The installed skill uses Python and Git for local reviews.
+
+To try the private npm package, create the tarball from a trusted checkout and run its `dalil` command. Use the filename printed by `npm pack` if the version has changed.
+
+```sh
+npm pack
+npm exec --offline --yes --package=./sidox-ops-dalil-0.1.0-beta.1.tgz -- dalil install codex
+```
+
+## Verify the release ZIP
 
 Keep the archive and checksum together in a fresh directory. Compare the digest against the trusted release. A checksum detects corruption and cannot authenticate a compromised publisher.
 

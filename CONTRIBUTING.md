@@ -33,4 +33,4 @@ Do not add project execution, automated edits, telemetry or network dependencies
 
 Keep commits focused. Describe the learner impact, risk, verification and remaining limitations. Update the changelog for user-visible changes. Contributions are distributed under the [MIT license](LICENSE).
 
-Maintainers use semantic versions. V1 names the functional scope. The initial beta is a pre-1.0 release. Keep `VERSION`, manifest metadata and changelog aligned. Tag only an approved, tested commit as `vX.Y.Z` or `vX.Y.Z-beta.N`. Rebuild on a clean checkout, compare the SHA-256 digest and attach the ZIP and `SHA256SUMS` to the matching release draft. Verify permissions, checks and release notes before publication.
+Maintainers use semantic versions. V1 names the functional scope. The initial beta is a pre-1.0 release. Keep `VERSION`, manifest metadata, `package.json` and changelog aligned. Tag only an approved, tested commit as `vX.Y.Z` or `vX.Y.Z-beta.N`. Rebuild on a clean checkout, compare the SHA-256 digest and attach the ZIP and `SHA256SUMS` to the matching release draft. Verify permissions, checks and release notes before publication.

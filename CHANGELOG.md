@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added a quickstart with agent-specific prompts and a worked commit review.
+- Added a local installer for Codex, Claude Code and Hermes Agent.
+- Credited Sidox as creator and maintainer.
+
 ## 0.1.0-beta.1 — prepared for private review
 
 First packaged beta of the V1 mentoring scope.

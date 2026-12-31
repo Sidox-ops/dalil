@@ -1,0 +1,19 @@
+{
+  "name": "@sidox-ops/dalil",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "description": "Install the Dalil software engineering mentoring skill",
+  "license": "MIT",
+  "bin": { "dalil": "bin/dalil.cjs" },
+  "engines": { "node": ">=22" },
+  "files": [
+    "bin/dalil.cjs",
+    "dalil/SKILL.md",
+    "dalil/agents/openai.yaml",
+    "dalil/assets/**/*.json",
+    "dalil/assets/**/*.md",
+    "dalil/references/**/*.json",
+    "dalil/references/**/*.md",
+    "dalil/scripts/**/*.py"
+  ]
+}

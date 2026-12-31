@@ -1,5 +1,7 @@
 # Working with Dalil
 
+For a walkthrough from download to first review, follow the [quickstart](quickstart.md).
+
 Start a fresh local session after [installation](../adapters/README.md). Select the project explicitly. Give the host read-only access to that project and access to the trusted skill. Allow writes only to a separate private data directory if you choose persistence. Disable unrelated host integrations.
 
 ## A first session

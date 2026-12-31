@@ -1,8 +1,12 @@
 # Dalil · دليل
 
+Created and maintained by [Sidox](https://github.com/Sidox-ops).
+
 Dalil is a software engineering mentor for people learning through a project they own. Ask for help choosing a first feature, understanding a design decision or reviewing a change. Dalil explains the evidence and suggests a next step. You write the code, run your tests and decide what to ship.
 
 The same [Agent Skill](https://agentskills.io/specification) works from a single folder. The host model teaches in your language. A small Python helper reads Git and can remember an agreed plan outside your project. There is no Dalil service, account, background watcher or telemetry.
+
+**New to Dalil?** Follow the [quickstart](docs/quickstart.md) to install it in Codex, Claude Code or Hermes Agent and get feedback on your first commit. A sample conversation shows what to expect.
 
 ## A review in practice
 
@@ -23,6 +27,16 @@ Starting from an empty folder works too.
 > **Dalil** · Try a list that accepts a title and shows it back during one session. That gives you a reason to compare an owned string with a borrowed one. Do you need the list to survive a restart yet?
 
 ## Install a local skill
+
+From a trusted checkout, use Node.js 22+ and Python 3.10+ to install the skill and run its doctor check in one command.
+
+```sh
+node bin/dalil.cjs install codex
+```
+
+Use `claude` for Claude Code or `hermes` for Hermes Agent. See the [installation guide](adapters/README.md) for npm packaging and custom profiles.
+
+### Install from a ZIP
 
 Download the versioned skill ZIP and `SHA256SUMS` from the [release page](https://github.com/Sidox-ops/dalil/releases) when available, or use the `dalil/` folder in a trusted checkout. Extract outside the project. Copy that entire folder to **one** personal location below, preserving its name. Protect or back up an existing installation first.
 
@@ -66,3 +80,5 @@ Use a read-only mount and restrict host tools, especially for unfamiliar project
 Run `python3 -B -m unittest discover -s tests -v` in a trusted **Dalil checkout**. The suite creates disposable repositories. See [contribution guidelines](CONTRIBUTING.md) to add a pack or reproduce the release checks.
 
 [Architecture and decisions](docs/architecture.md) · [CLI reference](dalil/references/workflows.md) · [Evaluation scenarios](evals/SCENARIOS.md) · [Changelog](CHANGELOG.md) · [V1 roadmap](ROADMAP.md) · [MIT license](LICENSE)
+
+The examples and onboarding take inspiration from [Meng To’s skills](https://github.com/mengto/skills) and [Anthropic’s Frontend Design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design).
