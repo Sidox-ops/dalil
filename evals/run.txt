@@ -1,0 +1,24 @@
+test_branches (test_dalil.Dalil.test_branches) ... ok
+test_catalogue_manifest (test_dalil.Dalil.test_catalogue_manifest) ... ok
+test_corrupt (test_dalil.Dalil.test_corrupt) ... ok
+test_efficiency (test_dalil.Dalil.test_efficiency) ... ok
+test_empty (test_dalil.Dalil.test_empty) ... ok
+test_finding (test_dalil.Dalil.test_finding) ... ok
+test_gh (test_dalil.Dalil.test_gh) ... ok
+test_github_complete (test_dalil.Dalil.test_github_complete) ... ok
+test_isolated_wip (test_dalil.Dalil.test_isolated_wip) ... ok
+test_new_and_existing (test_dalil.Dalil.test_new_and_existing) ... ok
+test_nonmutation (test_dalil.Dalil.test_nonmutation) ... ok
+test_packs (test_dalil.Dalil.test_packs) ... ok
+test_partial (test_dalil.Dalil.test_partial) ... ok
+test_preferences (test_dalil.Dalil.test_preferences) ... ok
+test_rebase (test_dalil.Dalil.test_rebase) ... ok
+test_secret (test_dalil.Dalil.test_secret) ... ok
+test_unsafe (test_dalil.Dalil.test_unsafe) ... ok
+test_worktrees (test_dalil.Dalil.test_worktrees) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 12.145s
+
+OK
+full vs incremental (files, JSON chars, seconds) [(26, 11352, 0.508), (1, 416, 0.215)]

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "id": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "integer"
+    },
+    "preferences": {
+      "type": "object"
+    },
+    "archived": {
+      "type": "object"
+    },
+    "inventory": {
+      "type": "object"
+    },
+    "brief": {
+      "type": "string"
+    },
+    "stack": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "focus": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "roadmap": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cursors": {
+      "type": "object"
+    },
+    "findings": {
+      "type": "object"
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "at": {
+            "type": "integer"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "reviewed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "snapshot": {
+            "type": "string"
+          },
+          "skipped": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "ref",
+          "at",
+          "origin",
+          "partial",
+          "reviewed",
+          "summary",
+          "snapshot",
+          "skipped"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "revision",
+    "id",
+    "updated",
+    "preferences",
+    "archived",
+    "inventory",
+    "brief",
+    "stack",
+    "observations",
+    "decisions",
+    "focus",
+    "roadmap",
+    "cursors",
+    "findings",
+    "reviews"
+  ]
+}

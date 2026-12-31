@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dalil"
+  short_description: "Learn engineering through read-only project reviews"
+  default_prompt: "Use $dalil to mentor me on my current changes."

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "ref": {
+      "type": "string"
+    },
+    "at": {
+      "type": "integer"
+    },
+    "origin": {
+      "type": "string"
+    },
+    "partial": {
+      "type": "boolean"
+    },
+    "reviewed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "snapshot": {
+      "type": "string"
+    },
+    "skipped": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "ref",
+    "at",
+    "origin",
+    "partial",
+    "reviewed",
+    "summary",
+    "snapshot",
+    "skipped"
+  ]
+}

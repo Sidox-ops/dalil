@@ -1,0 +1,224 @@
+[
+  {
+    "id": "fundamentals",
+    "title": "Complexity and data structures",
+    "requires": [],
+    "path": "references/engineering/fundamentals.md",
+    "resources": [
+      "https://docs.python.org/3/tutorial/datastructures.html"
+    ]
+  },
+  {
+    "id": "concurrency",
+    "title": "Concurrency, failures and cancellation",
+    "requires": [
+      "fundamentals"
+    ],
+    "path": "references/engineering/concurrency.md",
+    "resources": [
+      "https://docs.python.org/3/library/asyncio-task.html"
+    ]
+  },
+  {
+    "id": "craft",
+    "title": "SOLID, cohesion and refactoring",
+    "requires": [
+      "fundamentals"
+    ],
+    "path": "references/engineering/craft.md",
+    "resources": [
+      "https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles"
+    ]
+  },
+  {
+    "id": "patterns",
+    "title": "Design patterns and composition",
+    "requires": [
+      "craft"
+    ],
+    "path": "references/engineering/patterns.md",
+    "resources": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/"
+    ]
+  },
+  {
+    "id": "architecture",
+    "title": "Clean and hexagonal architecture",
+    "requires": [
+      "craft"
+    ],
+    "path": "references/engineering/architecture.md",
+    "resources": [
+      "https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures"
+    ]
+  },
+  {
+    "id": "domain",
+    "title": "Domain-driven design (DDD)",
+    "requires": [
+      "craft"
+    ],
+    "path": "references/engineering/domain.md",
+    "resources": [
+      "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis"
+    ]
+  },
+  {
+    "id": "testing",
+    "title": "Test boundaries and regression tests",
+    "requires": [
+      "fundamentals"
+    ],
+    "path": "references/engineering/testing.md",
+    "resources": [
+      "https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices"
+    ]
+  },
+  {
+    "id": "tdd",
+    "title": "TDD, BDD and ATDD",
+    "requires": [
+      "testing"
+    ],
+    "path": "references/engineering/tdd.md",
+    "resources": [
+      "https://martinfowler.com/bliki/TestDrivenDevelopment.html"
+    ]
+  },
+  {
+    "id": "frontend",
+    "title": "Atomic Design and accessible UI",
+    "requires": [
+      "craft"
+    ],
+    "path": "references/engineering/frontend.md",
+    "resources": [
+      "https://www.w3.org/WAI/ARIA/apg/"
+    ]
+  },
+  {
+    "id": "state",
+    "title": "UI state, rendering and cache",
+    "requires": [
+      "frontend"
+    ],
+    "path": "references/engineering/state.md",
+    "resources": [
+      "https://react.dev/learn/choosing-the-state-structure"
+    ]
+  },
+  {
+    "id": "backend",
+    "title": "HTTP contracts, data and SQL",
+    "requires": [
+      "fundamentals"
+    ],
+    "path": "references/engineering/backend.md",
+    "resources": [
+      "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    ]
+  },
+  {
+    "id": "distributed",
+    "title": "CQRS, events and idempotence",
+    "requires": [
+      "backend",
+      "concurrency"
+    ],
+    "path": "references/engineering/distributed.md",
+    "resources": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs"
+    ]
+  },
+  {
+    "id": "security",
+    "title": "Trust boundaries and least privilege",
+    "requires": [
+      "backend"
+    ],
+    "path": "references/engineering/security.md",
+    "resources": [
+      "https://cheatsheetseries.owasp.org/"
+    ]
+  },
+  {
+    "id": "operations",
+    "title": "Delivery, reliability and observability",
+    "requires": [
+      "backend"
+    ],
+    "path": "references/engineering/operations.md",
+    "resources": [
+      "https://opentelemetry.io/docs/concepts/signals/"
+    ]
+  },
+  {
+    "id": "collaboration",
+    "title": "Git, pull requests and decisions",
+    "requires": [],
+    "path": "references/engineering/collaboration.md",
+    "resources": [
+      "https://git-scm.com/book/en/v2"
+    ]
+  },
+  {
+    "id": "ai",
+    "title": "Supervising generated changes",
+    "requires": [
+      "collaboration",
+      "testing"
+    ],
+    "path": "references/engineering/ai.md",
+    "resources": [
+      "https://genai.owasp.org/"
+    ]
+  },
+  {
+    "id": "typescript",
+    "title": "TypeScript, Node and React",
+    "requires": [
+      "fundamentals"
+    ],
+    "path": "references/stacks/typescript.md",
+    "resources": [
+      "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+    ],
+    "example": "assets/examples/typescript.md"
+  },
+  {
+    "id": "csharp",
+    "title": "C#, ASP.NET Core and EF Core",
+    "requires": [
+      "fundamentals"
+    ],
+    "path": "references/stacks/csharp.md",
+    "resources": [
+      "https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection"
+    ],
+    "example": "assets/examples/csharp.md"
+  },
+  {
+    "id": "python",
+    "title": "Python, packaging and services",
+    "requires": [
+      "fundamentals"
+    ],
+    "path": "references/stacks/python.md",
+    "resources": [
+      "https://docs.python.org/3/library/asyncio.html"
+    ],
+    "example": "assets/examples/python.md"
+  },
+  {
+    "id": "rust",
+    "title": "Rust, Cargo and asynchronous services",
+    "requires": [
+      "fundamentals"
+    ],
+    "path": "references/stacks/rust.md",
+    "resources": [
+      "https://doc.rust-lang.org/book/"
+    ],
+    "example": "assets/examples/rust.md"
+  }
+]
