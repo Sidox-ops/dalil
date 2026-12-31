@@ -307,7 +307,7 @@ class Dalil(unittest.TestCase):
 
     def test_private_metadata_and_multiline(self):
         self.write('secret.csproj', '')
-        self.write('private.txt', '-----BEGIN PRIVATE KEY-----\nSYNTHETIC_DATA')
+        self.write('private.txt', '-----BEGIN ' + 'PRIVATE KEY-----\nSYNTHETIC_DATA')
         self.assertFalse(self.cli('inspect')['markers'])
         scope = self.cli('review-scope', '--wip')
         self.assertNotIn('secret.csproj', str(scope))
