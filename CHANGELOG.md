@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the VS Code sidebar preview with an offline exercise, ticket checklist and opt-in Codex reviews of working changes or the latest commit.
+
 - Guided starts and returns show a short menu based on the project. Learners can choose a ticket, discuss technical decisions or request a review directly.
 - Ticket reviews check acceptance criteria and revisit corrections. Private tracking stays out of the conversation unless requested or needed to report a problem.
 - Learners can share a first attempt for review as a snippet or local change before the first commit.

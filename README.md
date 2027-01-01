@@ -14,6 +14,8 @@ Ask about a change in your project. A small Python helper reads Git. Your agent 
 
 The same skill folder works across all three agents. With your permission, the helper can remember an agreed plan outside your project. Dalil has no service, account, background watcher or telemetry.
 
+The optional [VS Code extension](adapters/vscode/README.md) keeps your ticket, acceptance criteria and review history beside the editor. Try the offline exercise or use the installed skill and Codex to review a local Git change. The extension and skill share the MIT license and ship separately.
+
 ## Install a local skill
 
 Choose **one** command and run it from the root of a trusted Dalil checkout. The installer requires Node.js 22+ and Python 3.10+ and runs a doctor check automatically. Local reviews require trusted Python 3.10+ and Git 2.35+. No runtime packages are needed.

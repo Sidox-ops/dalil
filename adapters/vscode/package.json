@@ -1,0 +1,42 @@
+{
+  "name": "dalil-mentor",
+  "displayName": "Dalil",
+  "description": "Un ticket, des critères et des revues pédagogiques dans la barre latérale.",
+  "publisher": "sidox-ops",
+  "private": true,
+  "preview": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sidox-ops/dalil.git",
+    "directory": "adapters/vscode"
+  },
+  "categories": ["Other"],
+  "files": [
+    "LICENSE", "README.md", "compass.svg", "extension.js", "model.js",
+    "review.js", "review.schema.json", "sidebar.js", "style.css"
+  ],
+  "scripts": {
+    "test": "node --test test.js",
+    "prepackage": "node -e \"require('node:fs').mkdirSync('../../dist',{recursive:true})\"",
+    "package": "npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out ../../dist/"
+  },
+  "license": "MIT",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.150.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [{ "id": "dalil", "title": "Dalil", "icon": "compass.svg" }]
+    },
+    "views": {
+      "dalil": [{ "type": "webview", "id": "dalil.mentor", "name": "Dalil" }]
+    },
+    "commands": [
+      { "command": "dalil.open", "title": "Dalil : Ouvrir le ticket" },
+      { "command": "dalil.review", "title": "Dalil : Lancer une revue" },
+      { "command": "dalil.ticket", "title": "Dalil : Définir mon ticket" }
+    ]
+  },
+  "capabilities": { "untrustedWorkspaces": { "supported": false } }
+}

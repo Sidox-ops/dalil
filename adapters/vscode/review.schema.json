@@ -1,0 +1,16 @@
+{
+  "type":"object","additionalProperties":false,
+  "required":["summary","checks","findings"],
+  "properties":{
+    "summary":{"type":"string"},
+    "checks":{"type":"array","items":{"type":"string","enum":["ok","fix","unknown"]}},
+    "findings":{"type":"array","items":{
+      "type":"object","additionalProperties":false,
+      "required":["title","detail","hint","test"],
+      "properties":{
+        "title":{"type":"string"},"detail":{"type":"string"},
+        "hint":{"type":"string"},"test":{"type":"string"}
+      }
+    }}
+  }
+}

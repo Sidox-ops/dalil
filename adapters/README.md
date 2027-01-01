@@ -1,5 +1,7 @@
 # Installing Dalil
 
+For the optional editor sidebar, see the [VS Code extension](vscode/README.md). Its Git review mode uses the Codex installation below.
+
 For a first install and a guided exercise, start with the [quickstart](../docs/quickstart.md).
 
 Use the same `dalil/` tree on each host. Only Codex uses the optional UI hints in `agents/openai.yaml`. The shared entry point is `SKILL.md`. These instructions cover local CLI installations. Hosted sessions may have separate skill stores, permissions and filesystems.
