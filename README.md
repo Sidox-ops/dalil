@@ -12,9 +12,9 @@
 
 Ask about a change in your project. A small Python helper reads Git. Your agent uses that evidence to explain what it sees and suggest a next step. You write the code, run your tests and decide what to ship.
 
-The same skill folder works across all three agents. With your permission, the helper can remember an agreed plan outside your project. Dalil has no service, account, background watcher or telemetry.
+The same skill folder works across all three agents. With permission, Dalil can share a [project backlog](dalil/references/backlog.md) through two JSON files in `.dalil/`. Private learning summaries stay outside the project. Dalil has no hosted service, account or telemetry.
 
-The optional [VS Code extension](adapters/vscode/README.md) keeps your ticket, acceptance criteria and review history beside the editor. Try the offline exercise or use the installed skill and Codex to review a local Git change. The extension and skill share the MIT license and ship separately.
+The optional [VS Code extension](adapters/vscode/README.md) keeps your ticket, acceptance criteria and review history beside the editor. Use its bundled helper to plan a project, import a local conversation, chat and review real code with a configured Codex, Claude Code or Hermes client. The extension and skill share the MIT license and ship separately.
 
 ## Install a local skill
 
@@ -144,7 +144,7 @@ python3 -I -B dalil/scripts/dalil.py review-scope --repo "/path/to/project" --wi
 
 <img src="docs/images/control.svg" width="600" alt="The helper reads Git, the agent explains the change and you run the tests.">
 
-Dalil never edits a learner's project or runs its code, tests, builds, dependency installers or hooks. Its Git view is static. A partial patch, missing object or stale remote reference can hide relevant context. A completed review records coverage, with no guarantee of correctness or test success. Languages outside the four packs receive general guidance.
+Dalil only writes explicitly approved planning metadata in the project. It never edits learner code or runs its code, tests, builds, dependency installers or hooks. Its Git view is static. A partial patch, missing object or stale remote reference can hide relevant context. A completed review records coverage, with no guarantee of correctness or test success. Languages outside the four packs receive general guidance.
 
 Use a read-only mount and restrict host tools, especially for unfamiliar projects. The host can see source in tool output and may send it to a model provider. Check its data policy first. Secret detection is heuristic. Keep raw output out of logs. Only explicit PR reads require network access from the helper, through an already authenticated GitHub CLI. Private state is local plaintext. See [security and reporting](SECURITY.md) and [usage and data controls](docs/usage.md).
 

@@ -10,76 +10,288 @@ const paths = {
   compass:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5z'
 }
 const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`
-let state, tab='ticket'
+let state, editingDraft, tab='ticket'
 const post = (action,index) => api.postMessage({action,index})
 function report(r) {
-  return `<div class="meta">${esc(r.label)} · ${new Date(r.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+  return `<div class="meta">${esc(r.agent || 'Codex')} · ${esc(r.label)} · ${new Date(r.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+    ${r.files?.map(s=>`<div class="filename">${esc(s)}</div>`).join('') || ''}
     <p>${esc(r.summary)}</p>
-    <div class="score">${r.checks.filter(c=>c==='ok').length}/${r.checks.length} critères vérifiés${r.partial?' · Revue partielle':''}</div>
-    ${r.findings.map(f=>`<article><b>${esc(f.title)}</b><p>${esc(f.detail)}</p>
-      <strong>À essayer</strong><p>${esc(f.test)}</p>
+    ${r.checks.length?`<div class="score">${r.checks.filter(c=>c==='ok').length}/${r.checks.length} critères vérifiés</div>`:''}
+    ${r.partial?'<small>Revue partielle · Certains fichiers ou passages ont été exclus.</small>':''}
+    ${r.findings.map((f,i)=>`<article>${f.blocking===false?'<small>Suggestion</small>':''}<b>${esc(f.title)}</b>
+      ${f.file?`<button class="link source" title="Ouvrir la version locale" data-action="jump" data-index="${i}" data-number="${r.number}">${icon('code')}${esc(f.file)}${f.line?':'+f.line:''} ${icon('arrow')}</button>`:''}
+      <p>${esc(f.detail)}</p><strong>À essayer</strong><p>${esc(f.test)}</p>
       <details><summary>Un indice</summary><p>${esc(f.hint)}</p></details></article>`).join('')}
     <small>Lecture statique · Tests non exécutés</small>`
 }
+const btn=(action,text,id='',cls='')=>`<button class="${cls}" data-action="${action}" data-id="${esc(id)}">${text}</button>`
+const primary=(a,t,id)=>btn(a,t,id,'primary')
+const labels={in_progress:'En cours',todo:'Disponibles',paused:'En pause',blocked:'Bloqués',done:'Terminés'}
+function ticketList(t,board,draft=false) {
+  const blocked=board.blocked[t.id]
+  const current=t.status==='in_progress'
+  const done=t.status==='done'
+  const status=blocked.length?'blocked':t.status
+  const link=blocked.length?`<small>À terminer d’abord · ${blocked.map(esc).join(', ')}</small>`:''
+  const action=draft?btn('edit','Modifier les critères ou la consigne',String(board.tickets.indexOf(t)),'link'):current?btn('ticket','Ouvrir le ticket',t.id,'link'):
+    done?btn('reopen','Rouvrir en pause',t.id,'link'):
+    blocked.length?'':btn('start',t.status==='paused'?'Reprendre':'Démarrer',t.id,'link')
+  return `<details class="item ${status}" data-key="${esc(t.id)}" ${draft?'open':''}>
+    <summary><span><span class="code">${esc(t.id)}</span> ${esc(t.title)}${link}</span></summary>
+    <p>${esc(t.task)}</p>
+    <ul>${t.criteria.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+    ${t.dependsOn.length?`<small>Prérequis · ${t.dependsOn.map(esc).join(', ')}</small>`:''}${action}${!draft && (done || t.status==='paused')?btn('archive','Consulter les revues',t.id,'link'):''}</details>`
+}
+function projectBody(b) {
+  if(!b.project) return `<div class="welcome">${icon('compass')}<h1>Par où commencer ?</h1>
+    <p>Décris ce que tu veux construire ou reprends une conversation avec ton mentor.</p></div>
+    ${state.legacy?btn('legacy','Récupérer mon ticket local','','link'):''}
+    ${btn('plan','Cadrer mon projet '+icon('arrow'),'','choice')}
+    ${btn('import','Reprendre une conversation '+icon('history'),'','choice')}
+    ${btn('manual','Créer un ticket moi-même','','choice')}
+    <h2>Revue sans ticket</h2><p>${esc(state.active || 'Ouvre un fichier ou choisis un diff Git.')}</p>`
+  const count=b.tickets.filter(t=>t.status==='done').length
+  return `<h2>${esc(b.project.name)}</h2><p>${esc(b.project.description)}</p>
+    <small>${b.project.stack.map(esc).join(' · ')}</small>
+    ${b.project.learningGoals.length?`<small>À travailler · ${b.project.learningGoals.map(esc).join(', ')}</small>`:''}
+    <progress max="${b.tickets.length}" value="${count}"></progress><small>${count} sur ${b.tickets.length} terminés</small>
+    ${Object.entries(labels).map(([k,label])=>{
+      const list=b.tickets.filter(t=>(b.blocked[t.id].length?'blocked':t.status)===k)
+      return list.length?`<h2>${label} <span>${list.length}</span></h2>${list.map(t=>ticketList(t,b)).join('')}`:''
+    }).join('')}
+    ${btn('plan','Proposer la suite '+icon('arrow'),'','choice')}
+    ${btn('manual','Ajouter un ticket','','link')}
+    ${btn('import','Importer une conversation','','link')}`
+}
+function ticketBody(t) {
+  const {checks,reviews,busy}=state
+  if(!t) return '<h2>Aucun ticket actif</h2>'+btn('project','Choisir dans le projet','','link')
+  const last=state.changedSinceReview?null:reviews[0]
+  return `<h2>Consigne</h2><p>${esc(t.task)}</p>
+    ${state.changedSinceReview?'<p class="fix">Code modifié depuis la revue. Enregistre et relance-la pour revérifier ces critères.</p>':''}
+    <h2>Critères d’acceptation <span>${checks.filter(Boolean).length}/${t.criteria.length}</span></h2>
+    ${t.criteria.map((c,i)=>`<label><input type="checkbox" data-index="${i}" ${checks[i]?'checked':''} ${busy?'disabled':''}>
+      <span>${esc(c).replace(/^([\d ]+) donne ([\d ]+)$/,'<span class="values">$1 → $2</span>')}${last?`<small class="${last.checks[i]}">${({ok:'✓ Vérifié',fix:'À corriger',unknown:'À vérifier'})[last.checks[i]]}</small>`:''}</span></label>`).join('')}
+    <small>Cases personnelles · Les verdicts viennent de la revue.</small>
+    ${btn('hint',icon('compass')+' Demander un indice','','link')}
+    ${dependents(t)}
+    ${btn('pause','Mettre en pause',t.id,'muted')}`
+}
+function dependents(t) {
+  const list=state.board.tickets.filter(x=>x.dependsOn.includes(t.id))
+  return list.length?'<h2>Étapes suivantes</h2>'+list.map(x=>`<p>${esc(x.id)} · ${esc(x.title)}</p>`).join(''):''
+}
+function previewBody(p) {
+  return `<h2>${esc(p.label)}</h2>
+    ${p.files.map(name=>`<div class="filename">${esc(name)}</div>`).join('')}
+    ${p.excluded?`<small>Revue partielle · ${p.excluded} éléments exclus ou tronqués.</small>`:''}
+    <p>Vérifie le contenu avant envoi à ${esc(state.agent)}. Le fournisseur peut le conserver et décompter du quota.</p>
+    ${p.patches?`<details open><summary>Code à examiner</summary>
+      ${Object.entries(p.patches).map(([name,text])=>`<div class="filename">${esc(name)}</div><pre>${esc(text)}</pre>`).join('')}</details>`:''}
+    <details ${p.patches?'':'open'}><summary>Requête complète</summary><pre>${esc(p.prompt)}</pre></details>`
+}
+function proposalBody(p) {
+  const item=p.tickets[editingDraft]
+  if(item) return `<form id="editDraft"><h2>${esc(item.id)}</h2>
+    <label>Titre<input name="title" value="${esc(item.title).replaceAll('"','&quot;')}" required maxlength="160"></label>
+    <label>Consigne<textarea name="task" rows="5" maxlength="2000" required>${esc(item.task)}</textarea></label>
+    <label>Critères · un par ligne<textarea name="criteria" rows="8" required>${esc(item.criteria.join('\n'))}</textarea></label></form>`
+
+  return `<h2>Proposition · ${p.tickets.length} ticket(s)</h2>
+    <p>${esc(p.project.name)} · ${esc(p.project.description)}</p>
+    <small>${[...p.project.stack,...p.project.learningGoals].map(esc).join(' · ')}</small>
+    ${p.tickets.map(t=>ticketList(t,p,true)).join('')}
+    <p>Après validation, le parcours est partagé dans .dalil/ et peut être inclus dans Git.</p>`
+}
+function manual(b) {
+  const available=b.tickets.map(t=>`<label><input type="checkbox" name="dep" value="${esc(t.id)}">${esc(t.id+' · '+t.title)}</label>`).join('')
+  return `<form id="manual"><h2>Nouveau ticket</h2>
+    <label>Identifiant<input name="id" required maxlength="40" pattern="[A-Za-z][A-Za-z0-9_\\-]*" placeholder="PROJ-001"></label>
+    <label>Titre<input name="title" maxlength="160" required></label>
+    <label>Consigne<textarea name="task" maxlength="2000" rows="3" required></textarea></label>
+    <label>Critères · un par ligne<textarea name="criteria" rows="5" required></textarea></label>
+    ${available?`<details><summary>Prérequis</summary>${available}</details>`:''}</form>`
+}
+function reviewsBody(rows) {
+  return rows.length?`<h2>Revue #${rows[0].number}</h2>${report(rows[0])}
+    ${rows.slice(1).map(r=>`<details><summary>${icon('history')} Revue #${r.number}</summary>${report(r)}</details>`).join('')}`:
+    '<h2>Aucune revue</h2><p>Choisis un fichier ou un diff Git. Tu pourras vérifier le contenu avant l’envoi.</p>'
+}
+function planForm() {
+  return `<form id="plan"><h2>${state.board.project?'Quelle est la prochaine étape ?':'Que veux-tu construire ?'}</h2>
+    <p>Ton mentor proposera des tickets courts avec des critères et des prérequis. Tu valideras le parcours avant de le créer.</p>
+    <label>Objectif<textarea name="goal" placeholder="Qui utilisera ton projet et pour quoi faire ?" maxlength="2000" rows="5" required></textarea></label>
+    <label>Technologies<input name="stack" placeholder="Rust, Python… ou à définir" maxlength="200"></label>
+    <label>Ce que tu veux apprendre<textarea name="learning" placeholder="Tests, architecture, accessibilité…" maxlength="300" rows="2"></textarea></label>
+    ${state.chat.length?'<label><input type="checkbox" name="chat">Inclure les derniers échanges du mentor</label>':''}
+    </form>`
+}
+function chatBody() {
+  const hint=state.ticket?'Donne-moi un premier indice pour ce ticket.':'Aide-moi à cadrer mon projet. Pose-moi une question à la fois.'
+  const rows=state.chat.map(m=>`<section class="message ${m.role}">
+    <strong>${m.role==='user'?'Toi':esc(state.agent)}</strong>
+    <div>${esc(m.text).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')}</div>
+    </section>`).join('')
+  return `<div class="threads"><details><summary>${icon('history')} Mes fils · ${state.threads?.length || 1}</summary>
+    ${(state.threads||[]).map((text,i)=>`<button data-action="thread" data-index="${i}">${i===state.current?'✓ ':''}${esc(text)}</button>`).join('')}
+    </details>${btn('newChat','+ Nouveau')}</div>
+    <small>Avec ${esc(state.agent)} · Ce fil reste en mémoire pendant la session. Le client peut en conserver une copie.</small>
+    <details><summary>Contexte transmis</summary><p>Projet, ticket, dernier retour et jusqu’à huit messages récents. Aucun fichier ajouté automatiquement.</p>
+    ${btn('clear','Effacer ce fil local','','link')}</details>
+    ${rows || `<div class="welcome">${icon('compass')}<h2>Comment puis-je t’aider ?</h2></div>
+      ${btn('prefill',esc(hint),hint,'choice')}
+      ${state.reviews.length?btn('prefill','Comprendre la dernière revue','Explique-moi le dernier retour avec un exemple différent.','choice'):''}`}
+    ${rows?btn('fromChat','Proposer des tickets '+icon('arrow'),'','link'):''}`
+}
+function menu() {
+  return `<header>${icon('folder')}<b>${esc(state.project)}</b>
+    <button class="agent" data-action="agent" title="Changer de mentor">${esc(state.agent)} ⌄</button>
+    <details id="menu"><summary aria-label="Options">•••</summary><section>
+      ${btn('refresh','Actualiser le parcours')}${btn('manual','Créer un ticket')}${btn('import','Importer un fil')}
+      ${state.agent==='Hermes'?btn('model','Modèle · '+esc(state.model||'par défaut')):''}
+      ${btn('persist',state.saveLocally?'✓ Historique local activé':'Conserver mes revues ici')}
+      <small>Sur cet ordinateur, par ticket · 20 revues maximum</small>
+    </section></details></header>`
+}
+let drafts={},previousScreen
+function stash() {
+  const form=app.querySelector('form')
+  if(form){
+    drafts[form.getAttribute('id')]=[...form.elements].map(el=>el.type==='checkbox'?el.checked:el.value)
+  }
+}
 function render() {
-  const {ticket:t,checks,reviews,busy,done,project,personal} = state
-  const last = reviews[0]
-  const finish = last && !last.findings.length && last.checks.every(c=>c==='ok')
-  const action = busy?'cancel':done?'reopen':finish?'finish':'review'
-  const title = busy?'Annuler la revue':done?'Rouvrir le ticket':finish?'Terminer le ticket':last?'Faire revoir ma correction':'Lancer une revue'
-  const focused = document.activeElement?.dataset?.action
-  const before = app.querySelector('main')?.scrollTop || 0
-  const same = app.dataset.tab===tab && app.dataset.title===t.title
-  app.dataset.tab=tab
-  app.dataset.title=t.title
-  app.innerHTML=`
-    <header>${icon('folder')}<b>${esc(project)}</b><span>${t.demo?'Exercice local':'Codex'}</span>
-    <details id="menu"><summary aria-label="Options du ticket">•••</summary><section>
-      <button data-action="define">${personal?'Remplacer mon ticket':'Définir mon ticket'}</button>
-      ${personal?`<button data-action="switch">${t.demo?'Revenir à mon ticket':'Ouvrir l’exercice'}</button>`:''}
-    </section></details></header>
-    <div class="identity"><div class="row"><strong>${esc(t.id)}</strong><span>·</span>${done?'Terminé':busy?'Revue en cours':last?.checks.includes('fix')?'À corriger':'En cours'}</div>
-    <h1>${esc(t.title)}</h1></div>
-    <nav><button data-action="ticket" aria-pressed="${tab==='ticket'}">Ticket</button>
-    <button data-action="reviews" aria-pressed="${tab==='reviews'}">Revues <span>${reviews.length}</span></button></nav>
-    <main>
-    ${tab==='ticket'?`
-      ${t.objective?`<h2>Objectif</h2><p>${esc(t.objective)}</p>`:''}
-      <h2>Consigne</h2><p>${esc(t.task)}</p>
-      <h2>Critères d’acceptation <span>${checks.filter(Boolean).length}/${t.criteria.length}</span></h2>
-      ${t.criteria.map((c,i)=>`<label><input type="checkbox" data-index="${i}" ${checks[i]?'checked':''} ${busy||done?'disabled':''}>
-        <span>${esc(c)}${last?`<small class="${last.checks[i]}">${({ok:'✓ Vérifié',fix:'À corriger',unknown:'À vérifier'})[last.checks[i]]}</small>`:''}</span></label>`).join('')}
-      <small>Les cases indiquent ton suivi personnel.</small>
-      ${t.demo?`<details><summary>${icon('compass')} Un indice ?</summary><p>Que se passe-t-il si la description ne contient que des espaces ?</p></details>`:''}
-      ${last?`<button class="link" data-action="reviews">${icon('history')} Revue #${last.number} · ${last.checks.filter(s=>s==='ok').length}/${t.criteria.length} vérifiés ${icon('arrow')}</button>`:''}
-    `:last?`<h2>Revue #${last.number}</h2>${report(last)}
-      ${reviews.slice(1).map(r=>`<details><summary>${icon('history')} Revue #${r.number}</summary>${report(r)}</details>`).join('')}`:
-      '<h2>Aucune revue</h2><p>La première revue du ticket apparaîtra ici.</p>'}
-    </main>
-    <footer>
-    ${busy?'<div role="status">Revue en cours…</div>':t.demo?`<button class="link" data-action="file">${icon('code')} expense_form.dart ${icon('arrow')}</button>`:''}
-    <button class="primary" data-action="${action}">${finish&&!done?icon('check'):''}${title}</button>
-    ${finish&&!done&&!busy?'<button data-action="review">Relancer une revue</button>':''}
-    </footer>`
-  if(same) app.querySelector('main').scrollTop=before
-  if(focused) app.querySelector('[data-action="'+focused+'"]')?.focus({preventScroll:true})
+  if(!state) return
+  const {ticket:t,checks,reviews,busy,project,preview,status,error,proposal,board,finish}=state
+  const screen=preview?'preview':state.archived?'archive':proposal?'proposal':tab
+  const same=previousScreen===screen
+  const focused=document.activeElement
+  const index=focused?.dataset?.index
+  const name=focused?.name
+  const caret=focused?.selectionStart
+  const before=app.querySelector('main')?.scrollTop || 0
+  const expanded=[...app.querySelectorAll('main details[open]')].map(e=>e.dataset.key||e.querySelector('summary')?.textContent)
+  previousScreen=screen
+  if(!project || !board) {
+    app.innerHTML=`<main><h2>${project?'Parcours indisponible':'Ouvre un projet'}</h2><p>${esc(error || 'Choisis un dossier local pour retrouver ton parcours.')}</p>
+      ${project?primary('refresh','Réessayer'):primary('open','Ouvrir un dossier')}</main>`
+    return
+  }
+  let body='',footer='',intro='',nav=''
+  if(preview) {
+    body=previewBody(preview)
+    footer=primary('send','Envoyer à '+esc(state.agent))+btn('cancel','Annuler')
+  } else if(state.archived) {
+    body='<h2>'+esc(state.archived.ticket.id+' · '+state.archived.ticket.title)+'</h2>'+reviewsBody(state.archived.reviews)
+    footer=primary('back','Retour au parcours')
+  } else if(proposal) {
+    body=proposalBody(proposal)
+    const first=proposal.tickets.find(x=>!proposal.blocked[x.id].length)
+    const start=first && !board.active
+    footer=editingDraft!==undefined?primary('submit','Vérifier les modifications')+btn('backDraft','Retour'):(start?primary('accept','Valider et démarrer '+esc(first.id),first.id)+btn('accept','Ajouter sans démarrer'):primary('accept','Ajouter au parcours'))+btn('discard','Annuler')
+  } else if(['manual','plan'].includes(tab)){
+    body=tab==='plan'?planForm():manual(board)
+    footer=primary('submit',tab==='plan'?'Préparer le parcours':'Vérifier le ticket')+btn('project','Retour au projet')
+  } else {
+    if(t && tab!=='project') intro=`<div class="identity"><div class="row"><strong>${esc(t.id)}</strong><span>·</span>${state.changedSinceReview?'À revérifier':finish?'Prêt à terminer':reviews[0]?.checks.includes('fix')?'À corriger':'En cours'}</div><h1>${esc(t.title)}</h1></div>`
+    nav='<nav>'+[['project','Projet'],['ticket','Ticket'],['reviews','Revues'],['chat','Mentor']].map(([k,label])=>
+      `<button data-action="${k}" aria-pressed="${tab===k}">${label}${k==='reviews'&&reviews.length?`<span>${reviews.length}</span>`:''}</button>`).join('')+'</nav>'
+    if(tab==='project') body=projectBody(board)
+    if(tab==='ticket') body=ticketBody(t)
+    if(tab==='reviews') body=(state.changedSinceReview?'<p class="fix">Le code a changé depuis cette revue.</p>':'')+reviewsBody(reviews)
+    if(tab==='chat') {
+      body=chatBody()
+      footer=`<form id="chat"><textarea name="message" rows="3" maxlength="4000" placeholder="Pose une question…" aria-label="Message au mentor" required></textarea></form>`+primary('submit','Envoyer à '+esc(state.agent))
+    } else if(tab==='project' && t) footer=primary('ticket','Reprendre '+esc(t.id)+' '+icon('arrow'))
+    else if(finish) footer=primary('finish','Terminer le ticket',t.id)+btn('review','Relancer une revue')
+    else footer=primary('review',reviews.length && t?'Faire revoir ma correction':'Lancer une revue')
+  }
+  if(busy && !preview) footer=`<div role="status">${esc(status)}</div>`+btn('cancel','Annuler')
+  app.innerHTML=((proposal || state.archived || preview)?'<header>'+icon('folder')+'<b>'+esc(project)+'</b><span>'+esc(state.agent)+'</span></header>':menu())+intro+nav+'<main>'+body+'</main><footer>'+
+    (error?`<p class="fix" role="alert">${esc(error)}</p>`:'')+footer+'</footer>'
+  const main=app.querySelector('main')
+  const form=app.querySelector('form')
+  if(form && drafts[form.getAttribute('id')]) [...form.elements].forEach((el,i)=>{
+    const val=drafts[form.getAttribute('id')][i]
+    if(val!==undefined) el.type==='checkbox'?el.checked=val:el.value=val
+  })
+  if(same){
+    for(const d of main.querySelectorAll('details')) if(expanded.includes(d.dataset.key||d.querySelector('summary')?.textContent)) d.open=true
+    main.scrollTop=before
+    const input=name?form?.elements.namedItem(name):index!==undefined?app.querySelector('[data-index="'+index+'"]'):null
+    if(input?.focus){input.focus({preventScroll:true});if(caret!=null) input.setSelectionRange?.(caret,caret)}
+  }
+  if(tab==='chat' && !preview && !proposal && (!same || state.tab==='chat' || busy)) main.scrollTop=main.scrollHeight
+  if(busy) app.querySelectorAll('button:not([data-action=send]):not([data-action=cancel]),textarea,input').forEach(el=>el.disabled=true)
 }
 window.addEventListener('message',({data})=>{
-  const prior=state
+  stash()
+  if(data.tab) tab=data.tab
+  if(!data.proposal || state?.proposal && state.busy && !data.busy && !data.error) {
+    editingDraft=undefined
+    delete drafts.editDraft
+  }
+  if(!state && !data.tab) tab=data.ticket?'ticket':'project'
+  if(data.tab==='chat' || data.current!==state?.current) delete drafts.chat
+  if(state?.proposal && !data.proposal && state.board?.revision!==data.board?.revision) drafts={}
+  if(state && (state.agent!==data.agent || state.ticket?.id!==data.ticket?.id)) delete drafts.chat
   state=data
-  if(prior?.ticket.title!==data.ticket.title || prior?.ticket.demo!==data.ticket.demo || (data.done && !prior?.done)) tab='ticket'
-  else if(data.reviews[0]?.at!==prior.reviews[0]?.at) tab='reviews'
-  const i=document.activeElement?.dataset?.index
   render()
-  if(i) app.querySelector('[data-index="'+i+'"]')?.focus({preventScroll:true})
 })
-app.onclick=e=>{
-  const action=e.target.closest('button')?.dataset.action
-  if(!e.target.closest('summary')) app.querySelector('#menu').open=false
-  if(!action) return
-  if(['ticket','reviews'].includes(action)){ tab=action; render() }
-  else post(action)
+function submit() {
+  const form=app.querySelector('form')
+  if(!form || !form.reportValidity() || state.busy) return
+  stash()
+  const data=new FormData(form)
+  const values=Object.fromEntries(data)
+  if(form.getAttribute('id')==='editDraft') api.postMessage({action:'editDraft',index:editingDraft,title:values.title.trim(),task:values.task.trim(),criteria:values.criteria.split('\n').map(s=>s.trim()).filter(Boolean)})
+  if(form.getAttribute('id')==='chat') api.postMessage({action:'chat',text:values.message})
+  if(form.getAttribute('id')==='manual') api.postMessage({action:'manual',ticket:{id:values.id.trim(),title:values.title.trim(),
+    task:values.task.trim(),criteria:values.criteria.split('\n').map(s=>s.trim()).filter(Boolean),dependsOn:data.getAll('dep')}})
+  if(form.getAttribute('id')==='plan') api.postMessage({action:'plan',...values})
 }
-app.onchange=e=>post('toggle',Number(e.target.dataset.index))
-document.onkeydown=e=>{if(e.key==='Escape') app.querySelector('#menu').open=false}
+function closeMenu() {
+  const menu=app.querySelector('#menu')
+  if(menu) menu.open=false
+}
+app.onclick=e=>{
+  const button=e.target.closest('button')
+  if(!e.target.closest('summary')) closeMenu()
+  if(!button) return
+  const {action,index,number,id}=button.dataset
+  if(action==='edit' || action==='backDraft'){
+    delete drafts.editDraft
+    editingDraft=action==='edit'?Number(id):undefined
+    render()
+    if(editingDraft!==undefined)app.querySelector('input').focus()
+    return
+  }
+  if(action==='hint'){
+    tab='chat'
+    if(!drafts.chat?.[0]) drafts.chat=['Donne-moi un indice pour mon ticket, sans me donner la solution.']
+    render()
+    app.querySelector('textarea').focus()
+    return
+  }
+  if(action==='submit') return submit()
+  if(action==='prefill') {
+    const field=app.querySelector('textarea')
+    field.value=id
+    field.focus()
+    return
+  }
+  if(action==='fromChat') return api.postMessage({action:'plan',chat:true,goal:'Découper le besoin discuté dans ce fil.'})
+  if(['ticket','reviews','project','manual','plan','chat'].includes(action)){
+    stash()
+    tab=action
+    state.tab=null
+    render()
+  } else api.postMessage({action,id:id||undefined,index:Number(index),number:Number(number)})
+}
+app.onsubmit=e=>{e.preventDefault();submit()}
+app.onchange=e=>{if(e.target.dataset.index!==undefined) post('toggle',Number(e.target.dataset.index))}
+document.onkeydown=e=>{
+  if(e.key==='Escape') closeMenu()
+  if(e.key==='Enter' && (e.metaKey||e.ctrlKey) && e.target.tagName==='TEXTAREA'){e.preventDefault();submit()}
+}
 post('ready')

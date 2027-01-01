@@ -7,6 +7,8 @@ Dalil V1 separates teaching from deterministic local operations. The [manifest](
 | Component | Responsibility |
 | --- | --- |
 | [Entry point](../dalil/scripts/dalil.py) | Parse arguments, inspect marker names, coordinate consent, revision checks and report updates. |
+| [Shared tickets](../dalil/scripts/backlog.py) | Validate project metadata, detect cycles, derive blocked tasks, and guard revision-checked transitions. |
+| [VS Code](../adapters/vscode/README.md) | Present the shared plan and private reviews, preview agent input and initiate approved writes. |
 | [Git](../dalil/scripts/dalil_core/git.py) | Run bounded plumbing commands and compare raw bytes in the selected checkout. |
 | [Observation](../dalil/scripts/dalil_core/observe.py) | Compute scope, filter evidence, read explicit PRs and construct cursor candidates. |
 | [State](../dalil/scripts/dalil_core/state.py) | Validate, load, lock, retain and atomically replace private snapshots. |

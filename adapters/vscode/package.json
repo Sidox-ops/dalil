@@ -1,7 +1,7 @@
 {
   "name": "dalil-mentor",
   "displayName": "Dalil",
-  "description": "Un ticket, des critères et des revues pédagogiques dans la barre latérale.",
+  "description": "Parcours, tickets et revues guidées par Codex, Claude ou Hermes, dans le projet ouvert.",
   "publisher": "sidox-ops",
   "private": true,
   "preview": true,
@@ -10,33 +10,86 @@
     "url": "https://github.com/Sidox-ops/dalil.git",
     "directory": "adapters/vscode"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "files": [
-    "LICENSE", "README.md", "compass.svg", "extension.js", "model.js",
-    "review.js", "review.schema.json", "sidebar.js", "style.css"
+    "LICENSE",
+    "README.md",
+    "compass.svg",
+    "extension.js",
+    "model.js",
+    "review.js",
+    "review.schema.json",
+    "sidebar.js",
+    "style.css",
+    "plan.schema.json",
+    "chat.schema.json",
+    "history.js",
+    "history.py",
+    "runtime.js",
+    "mentor.js",
+    "sessions.js",
+    "core/**"
   ],
   "scripts": {
     "test": "node --test test.js",
-    "prepackage": "node -e \"require('node:fs').mkdirSync('../../dist',{recursive:true})\"",
-    "package": "npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out ../../dist/"
+    "package": "node pack.js"
   },
   "license": "MIT",
-  "version": "0.1.0",
-  "engines": { "vscode": "^1.150.0" },
+  "version": "0.2.1",
+  "engines": {
+    "vscode": "^1.150.0"
+  },
   "main": "./extension.js",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "viewsContainers": {
-      "secondarySidebar": [{ "id": "dalil", "title": "Dalil", "icon": "compass.svg" }]
+      "secondarySidebar": [
+        {
+          "id": "dalil",
+          "title": "Dalil",
+          "icon": "compass.svg"
+        }
+      ]
     },
     "views": {
-      "dalil": [{ "type": "webview", "id": "dalil.mentor", "name": "Dalil" }]
+      "dalil": [
+        {
+          "type": "webview",
+          "id": "dalil.mentor",
+          "name": "Dalil"
+        }
+      ]
     },
     "commands": [
-      { "command": "dalil.open", "title": "Dalil : Ouvrir le ticket" },
-      { "command": "dalil.review", "title": "Dalil : Lancer une revue" },
-      { "command": "dalil.ticket", "title": "Dalil : Définir mon ticket" }
+      {
+        "command": "dalil.open",
+        "title": "Dalil : Ouvrir le panneau"
+      },
+      {
+        "command": "dalil.review",
+        "title": "Dalil : Lancer une revue"
+      },
+      {
+        "command": "dalil.ticket",
+        "title": "Dalil : Définir mon ticket"
+      },
+      {
+        "command": "dalil.chat",
+        "title": "Dalil : Discuter avec le mentor"
+      },
+      {
+        "command": "dalil.import",
+        "title": "Dalil : Reprendre une conversation"
+      }
     ]
   },
-  "capabilities": { "untrustedWorkspaces": { "supported": false } }
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  }
 }

@@ -1,6 +1,6 @@
 # Installing Dalil
 
-For the optional editor sidebar, see the [VS Code extension](vscode/README.md). Its Git review mode uses the Codex installation below.
+For the optional editor sidebar, see the [VS Code extension](vscode/README.md). It bundles its own helper. Install the skill separately to share the same workflow with a desktop or terminal agent.
 
 For a first install and a guided exercise, start with the [quickstart](../docs/quickstart.md).
 
@@ -14,7 +14,7 @@ To try the private npm package, create the tarball from a trusted checkout and r
 
 ```sh
 npm pack
-npm exec --offline --yes --package=./sidox-ops-dalil-0.1.0-beta.1.tgz -- dalil install codex
+npm exec --offline --yes --package=./sidox-ops-dalil-0.2.0-beta.1.tgz -- dalil install codex
 ```
 
 ## Verify the release ZIP
@@ -23,7 +23,7 @@ Keep the archive and checksum together in a fresh directory. Compare the digest 
 
 - Linux · `sha256sum -c SHA256SUMS`
 - macOS · `shasum -a 256 -c SHA256SUMS`
-- PowerShell · Compare `Get-FileHash .\dalil-v0.1.0-beta.1.zip -Algorithm SHA256` with `Get-Content .\SHA256SUMS`.
+- PowerShell · Compare `Get-FileHash .\dalil-v0.2.0-beta.1.zip -Algorithm SHA256` with `Get-Content .\SHA256SUMS`.
 
 Extract the ZIP into a new directory. A GitHub source archive has an extra repository directory. Locate the inner `dalil/SKILL.md`. Review the instructions and scripts. Install outside the learner's repository.
 

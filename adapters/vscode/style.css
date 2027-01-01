@@ -53,3 +53,46 @@ input:checked:after{content:'';width:4px;height:8px;transform:translateY(-1px) r
 input:disabled{opacity:.75}
 .meta{margin-bottom:8px}
 @media (forced-colors:active){input{appearance:auto}}
+.filename,pre,.source{font-family:var(--vscode-editor-font-family,monospace);font-size:.92em;overflow-wrap:anywhere}
+.filename{color:var(--accent);margin-bottom:10px}
+pre{white-space:pre-wrap;background:var(--vscode-editor-background);padding:10px}
+.source{justify-content:flex-start;text-align:left;margin-bottom:6px}
+[role=status]{margin:4px 0 10px;color:var(--muted)}
+main>.primary{width:100%;justify-content:center}
+header .agent{margin-left:auto;color:var(--vscode-foreground);padding-inline:6px}
+nav{justify-content:space-between;gap:6px;font-size:.95em}
+nav button{gap:4px}
+#menu section{z-index:5;width:min(220px,90vw);padding:6px 10px}
+#menu small{padding-inline:8px}
+progress{width:100%;height:5px;margin-top:8px;display:block;appearance:none;border:0}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--accent)}
+.item{margin:0;padding:0}
+.item summary{padding:9px 0}
+.item .code{font: .9em var(--vscode-editor-font-family,monospace);color:var(--accent);display:block}
+.blocked .code,.done .code,.muted{color:var(--muted)}
+.item ul{padding-left:17px}
+.item li{margin-bottom:5px}
+.item small{margin:3px 0}
+.item.done .code:after{content:" ✓"}
+.item.blocked .code:after{content:" · En attente"}
+.item.in_progress summary{font-weight:600}
+.choice{justify-content:space-between;text-align:left;width:100%;border-top:1px solid var(--line);padding-block:11px}
+.choice svg,.welcome svg{color:var(--accent)}
+.welcome{margin:22px 0 16px}
+.welcome svg{width:26px;height:26px}
+.welcome h1{margin-top:10px}
+form label:not(:has([type=checkbox])){display:grid;font-weight:600;gap:5px}
+input:not([type=checkbox]),textarea{width:100%;min-width:0;display:block;height:auto;resize:vertical;appearance:auto;padding:8px;margin:0;font:inherit;font-weight:400;line-height:1.45;color:var(--vscode-input-foreground);background:var(--vscode-input-background);border:1px solid var(--vscode-input-border,var(--line));border-radius:3px}
+#chat textarea{margin-bottom:8px}
+.message{margin:13px 0;padding:10px 0;border-top:1px solid var(--line)}
+.message div{white-space:pre-wrap;line-height:1.6;margin-top:5px}
+.message.user strong{color:var(--muted)}
+.message code{font-family:var(--vscode-editor-font-family,monospace);color:var(--vscode-textPreformat-foreground)}
+button:disabled{opacity:.6;cursor:default}
+@media(max-width:310px){nav{font-size:.87em}nav button span{display:none}}
+.threads{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:6px 0}
+.threads details{flex:1;margin:0;padding:0;border:0}
+.threads button{font-size:.92em;text-align:left}
+.threads>button{color:var(--vscode-textLink-foreground)}
+.values{font:1em var(--vscode-editor-font-family,monospace);font-variant-numeric:tabular-nums}

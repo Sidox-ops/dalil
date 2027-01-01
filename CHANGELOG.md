@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- Added the VS Code sidebar preview with an offline exercise, ticket checklist and opt-in Codex reviews of working changes or the latest commit.
+## 0.2.0-beta.1
+
+- Added shared project planning, prerequisite checks and a single active ticket for the skill and the VS Code 0.2.1 preview.
+- Added local Codex, Claude Code and Hermes conversation import, editable proposals, contextual mentor threads and per-ticket review history.
+
+- Added the VS Code sidebar preview with an optional ticket checklist and opt-in Codex reviews of the active file, working changes or the latest commit. Findings link to your code.
 
 - Guided starts and returns show a short menu based on the project. Learners can choose a ticket, discuss technical decisions or request a review directly.
 - Ticket reviews check acceptance criteria and revisit corrections. Private tracking stays out of the conversation unless requested or needed to report a problem.

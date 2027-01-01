@@ -2,7 +2,7 @@
 
 For a walkthrough from download to first review, follow the [quickstart](quickstart.md).
 
-Start a fresh local session after [installation](../adapters/README.md). Select the project explicitly. Give the host read-only access to that project and access to the trusted skill. Allow writes only to a separate private data directory if you choose persistence. Disable unrelated host integrations.
+Start a fresh local session after [installation](../adapters/README.md). Select the project explicitly. Give the host read-only access to that project and access to the trusted skill. Allow a separate private data directory for summaries. If you opt into a [shared backlog](../dalil/references/backlog.md), allow only the trusted backlog helper to write planning metadata inside `.dalil/`. Disable unrelated host integrations.
 
 ## A first session
 

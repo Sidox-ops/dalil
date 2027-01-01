@@ -1,0 +1,13 @@
+{
+  "type":"object","additionalProperties":false,"required":["project","tickets"],
+  "properties":{
+    "project":{"type":"object","additionalProperties":false,"required":["name","description","stack","learningGoals"],
+      "properties":{"name":{"type":"string"},"description":{"type":"string"},
+        "stack":{"type":"array","items":{"type":"string"}},"learningGoals":{"type":"array","items":{"type":"string"}}}},
+    "tickets":{"type":"array","items":{
+      "type":"object","additionalProperties":false,"required":["id","title","task","criteria","dependsOn"],
+      "properties":{"id":{"type":"string"},"title":{"type":"string"},"task":{"type":"string"},
+        "criteria":{"type":"array","items":{"type":"string"}},"dependsOn":{"type":"array","items":{"type":"string"}}}
+    }}
+  }
+}
