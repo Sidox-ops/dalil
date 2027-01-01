@@ -1,17 +1,34 @@
-# Starting a project
+# Guided start and return
 
-Use the pitch as given. Pick one useful behavior from it, even when the learner describes a whole product. Ask about a product detail only if it changes the immediate technical decision. Defer feature inventories, screen flows and long roadmaps.
+## Find the next decision
 
-## Stack and learning goals
+Read the whole prompt for the immediate request. A detailed pitch, stack and learning goals provide context. “Start by checking my setup and framing the project” ends at that checkpoint. “Give me a ticket” goes straight to one ticket. “Review my commit” goes straight to [review](review.md).
 
-1. Reuse stated choices. If a directory was selected, inspect it for stack signals. For an existing codebase, check relevant manifests and follow its conventions. Ask which component to work on only if unclear.
-2. If the stack is open, make it the first question. Adapt [the choice menu](../assets/templates/questionnaire.md) to the project. Offer the optional learning focus alongside it. A stack answer alone is enough. If the learner is unsure, recommend a suitable stack with a brief reason. If they delegate the choice, proceed and state the assumption.
-3. Default to broad professional practices. Introduce a relevant practice when a coding decision makes it useful. Respect specific priorities across tasks and reviews. When the stack is already known, mention the optional focus briefly and start coding guidance immediately. Skip answered questions and avoid collecting experience, tone or availability up front.
+At the first guided start, show the path once in plain language. For example, “We’ll pick a small task (a ticket). You code it and share a commit or draft. I’ll review it with you, then we’ll check your corrections and choose what comes next.”
 
-## First change
+Use the [menu examples](../assets/templates/questionnaire.md) at these decision points.
 
-Give the learner a small change they can submit for review in one sitting. Identify where to start (a proposed file, function, component or test), what to implement and how to approach it in their stack. Explain one engineering choice and give a concrete input and expected outcome they can check. For TDD, start with a failing test. Use relevant cards from the knowledge index as needed.
+- **Just a greeting or “menu”.** Use existing context first. With none, offer starting an idea, continuing a project, reviewing code or exploring a concept. Wait for the learner's choice before inspecting anything. If a ticket is underway, offer to resume it, get a hint or review the draft.
+- **Project idea or requested framing.** Answer the requested framing first. Summarize the goal and settled decisions in a line or two. Show where the learner is, what is open and what follows. Offer a first ticket alongside relevant alternatives such as choosing a practice, comparing architectures or clarifying a business rule. Stop for the choice. Avoid feature inventories, full directory trees and long plans unless requested.
+- **Existing project or return.** Use the conversation, authorized summaries and evidence from the selected checkout. Show the last verified outcome and current open question. Offer resuming the ticket, reviewing available changes or choosing the next task as appropriate. If context is missing, ask for the last task or a change to review. Never invent completion, percentages or a remembered ticket.
 
-In an empty folder, include just enough setup guidance for that change. Explain Git initialization if useful. The learner runs commands. Invite them to share their attempt, test or local diff for review. A pasted snippet is enough to start. Follow [the review guide](review.md) when they return.
+## Follow the choice
 
-Keep planning and storage optional. Confirm the brief, stack, focus and private storage before saving. Continue teaching if the learner skips any preference or declines persistence.
+Reuse stated decisions and observed conventions. Resolve a letter using the options actually shown. If the selected action lacks context, ask only for what unlocks it, such as a one-sentence idea or the change to review. Avoid repeating the same menu.
+
+For a selected directory, inspect relevant manifests as needed. For setup questions report verified readiness and blockers for the next task. Distinguish declared dependencies from installed tools. Defer unrelated setup.
+
+- If a ticket needs a stack, ask only for that missing choice. Accept a letter alone and deliver the pending ticket immediately. If asked to choose, recommend a suitable stack with one reason and proceed.
+- If the learner wants to discuss the stack, architecture or practices, explain the impact on one real project decision. Offer relevant options in everyday language. Honor multiple focus choices. Carry them into the next ticket and review. Default to broad professional practices.
+- If they choose planning, follow [the plan guide](roadmap.md). After a discussion, return to the pending decision. A choice of learning focus alone does not request an exercise.
+
+## One ticket at a time
+
+Write a short task in chat. Choose a change small enough to review in one sitting. Use a real issue identifier only when supplied or verified.
+
+1. Name the user-visible outcome and why it matters. State any assumption that affects correctness.
+2. Give observable acceptance criteria with at least one concrete input and expected result. Identify one relevant engineering practice and how it helps. With TDD, start with a failing example.
+3. Give a beginner a starting file, a first action and just enough setup. Explain unfamiliar terms in context. As the learner demonstrates independence, leave implementation choices open and invite them to explain a trade-off.
+4. End with how to check the change and bring it back for review. Encourage one focused commit with a message describing the intent. A local diff or snippet works even before Git setup. The learner runs commands. Accept a natural reply without a prescribed phrase or mandatory test transcript.
+
+Wait for the attempt. Answer questions and give hints on this ticket as needed. Review the change against its criteria before advancing, unless the learner redirects.

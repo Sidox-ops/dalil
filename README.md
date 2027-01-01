@@ -84,29 +84,37 @@ Can you patch it and run that test?
 
 **Developer**
 
-I want to build a reading list. Where should I begin?
+I want to build a reading list in Rust. Where should I begin?
 
 > **Dalil**
 >
-> Which stack would you like to use? Pick A for TypeScript, B for C# and .NET, C for Python, D for Rust, or tell me your own choice.
+> We'll pick a small task (a ticket). You code it and share a commit or draft. I'll review it with you and we'll check any corrections.
 >
-> We'll cover professional practices as we go. You can also pick a focus like test-driven development or Clean Code. A letter alone is enough.
+> We're deciding how to add the first book. Where would you like to start?
+>
+> - A. Get a ticket to add a title
+> - B. Decide what to do with blank or duplicate titles
+> - C. Explore writing a test first
+>
+> I recommend A because we can review one small Rust function together. Pick a letter or tell me what you'd prefer.
 
 **Developer**
 
-D
+A
 
 > **Dalil**
 >
-> In `src/lib.rs`, try writing an `add_title` function that takes a mutable list of owned strings and a borrowed title. Trim the title and skip it if it's empty. Let the list own the cleaned title so it can outlive the input.
+> **First ticket · Add a book title**
 >
-> Starting with an empty list, adding `" Dune "` and then `" "` should leave just `"Dune"`. Share your function or local changes and we'll review how you handle those two inputs.
+> A reader should be able to save a title without accidentally adding blank entries. Start with `add_title` in `src/lib.rs`. Let the list own the cleaned title so it can outlive the input.
+>
+> Starting with an empty list, adding `" Dune "` and then `" "` should leave just `"Dune"`. Check those two inputs, then share a focused commit or your draft for review.
 
 ## What you can ask
 
 ### <img src="docs/images/plan.svg" width="36" alt=""> Discover and plan
 
-Describe an idea and pick a stack. Get a first coding task and a way to check it. Choose a learning focus whenever you like.
+Describe an idea or say “menu” to see your options. Choose a ticket, discuss the stack or architecture, or pick a practice to focus on. Ask directly for a ticket to start coding right away.
 
 ### <img src="docs/images/learn.svg" width="36" alt=""> Learn a concept
 

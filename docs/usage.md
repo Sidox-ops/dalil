@@ -6,9 +6,9 @@ Start a fresh local session after [installation](../adapters/README.md). Select 
 
 ## A first session
 
-Start with a rough idea. Dalil asks which stack you want to use if you haven't picked one. Answer with a letter, name your own stack or ask for a recommendation. By default you'll learn professional practices as they come up in your code. You can also choose a focus such as TDD, SOLID or Atomic Design.
+Start with a rough idea or say “menu”. Dalil shows where you are and a few possible next steps. Choose a letter or answer in your own words. You can discuss architecture, clarify a business rule or choose a practice to work on. Say “menu” to return to the choices for your current task.
 
-Try “Help me build a reading list in Python. Explain testing as we go.” With the stack and focus supplied, expect a small coding task and an example you can check. Share your attempt for review, even before your first commit. A snippet works without Git. You can change focus or decline private storage at any point.
+Try “Give me a first ticket for a reading list in Python. Explain testing as we go.” A ticket describes a small change and how to tell when it works. Write the code, check the example and ask Dalil to review your commit, local edits or snippet. Dalil compares the change with the ticket and revisits any issues when you share a revision. You can then explore a design choice or take another ticket.
 
 For an existing repository, try “Review my branch against main. Focus on what happens when two readers reserve the last copy.” Specify the target instead of relying on a conventional branch name. Ask which files were excluded and how a finding could be checked. Run any experiments yourself.
 

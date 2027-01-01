@@ -40,7 +40,7 @@ $dalil Review my last commit. Explain one thing I can learn from the diff and su
 /dalil Review my last commit. Explain one thing I can learn from the diff and suggest one way I can check it. Keep the session stateless.
 ```
 
-If you’re starting from an empty folder, try “I want to build a reading-list app.” Choose a stack when prompted. Try the first coding task and share your code for review. You can start without Git history.
+If you’re starting from an empty folder, try “I want to build a reading-list app.” Choose the first ticket from the menu, pick a stack if needed and share your attempt for review. You can start without Git history.
 
 ## 3. Try the suggested next step
 
