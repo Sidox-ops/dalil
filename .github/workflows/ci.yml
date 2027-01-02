@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: dalil-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Preserve every main push, including when several arrive during a build.
+  queue: max
 
 jobs:
   verify:
@@ -58,6 +59,9 @@ jobs:
       - run: git diff --exit-code
 
   vsix:
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+      version: ${{ steps.package.outputs.version }}
     runs-on: ubuntu-latest
     needs: [verify, bundle]
     timeout-minutes: 10
@@ -69,12 +73,63 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: npm --prefix adapters/vscode run package
-      - run: python3 -B tools/verify_vsix.py
+      - name: Set a deterministic Marketplace version in the runner only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs')
+          const file = 'adapters/vscode/package.json'
+          const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
+          const [major, minor, patch] = pkg.version.split('.').map(Number)
+          pkg.version = [major, minor, patch + Number(process.env.GITHUB_RUN_NUMBER)].join('.')
+          fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n')
+          NODE
+      - name: Build and verify the extension
+        id: package
+        run: |
+          npm --prefix adapters/vscode run package
+          python3 -B tools/verify_vsix.py
+          version=$(node -p "require('./adapters/vscode/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "dist/dalil-mentor-$version.vsix" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: dalil-vsix
+          overwrite: true
           path: |
             dist/*.vsix
             dist/*.vsix.sha256
           if-no-files-found: error
+
+  publish:
+    needs: vsix
+    if: >-
+      github.repository == 'Sidox-ops/dalil' && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && vars.MARKETPLACE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: dalil-vsix
+          path: dist
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the verified bytes and publish only Dalil
+        env:
+          VERSION: ${{ needs.vsix.outputs.version }}
+          DIGEST: ${{ needs.vsix.outputs.digest }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          file="dist/dalil-mentor-$VERSION.vsix"
+          echo "$DIGEST  $file" | sha256sum -c -
+          unzip -p "$file" extension/package.json | jq -e --arg version "$VERSION" '
+            .publisher == "sidox-ops" and .name == "dalil-mentor" and .version == $version'
+          npm exec --yes -- @vscode/vsce@4.1.1 publish --oidc --skip-duplicate --packagePath "$file"

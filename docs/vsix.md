@@ -15,11 +15,21 @@ if ($expected -ne "$( (Get-FileHash $file.FullName -Algorithm SHA256).Hash )  $(
 
 Stop on failure. A checksum checks integrity only. Verify the source too. In VS Code Desktop run **Extensions: Install from VSIX…** and choose the verified file. Follow the [first review guide](../adapters/vscode/README.md).
 
-## Maintainers
+## Marketplace automation
+
+Dalil CI queues pushes to `main`. After the tests pass, it builds the VSIX, verifies the contents and uploads the package and checksum. Only a push to `Sidox-ops/dalil` on `main` can publish. Pull requests, tags and manual runs only build and test.
+
+The runner adds the GitHub workflow run number to the patch component of the extension version. For example, base `0.2.5` and run 42 produce `0.2.47`. Skipped numbers are normal. A retry keeps its version and skips duplicates. Keep the base patch stable within a release line. Change the major or minor component to start a new line. The workflow never commits a version bump.
+
+To enable publishing, restrict the GitHub environment `marketplace` to the branch `main`. In [Marketplace Trusted Publishing](https://marketplace.visualstudio.com/manage/publishers/sidox-ops/trustedpublishing), configure GitHub Actions with owner `Sidox-ops`, repository `dalil`, workflow `ci.yml` and environment `marketplace`. Set the repository Actions variable `MARKETPLACE_ENABLED` to `true`. Remove the variable to pause future deployments. No stored Marketplace token is required.
+
+The publish job downloads the verified artifact and checks its SHA-256 digest, publisher, extension name and version before using `vsce publish --oidc`. Keep write access to the repository restricted to trusted maintainers. Changes to `ci.yml` on `main` can affect publisher access.
+
+## Optional GitHub release
 
 From a successful Dalil CI run for the approved commit, download and extract the **dalil-vsix** artifact. Check its digest as above. Install it in a fresh profile with an empty extensions directory. Open a disposable trusted folder, save a sample function and choose **Copier-coller**. Inspect the request, use a synthetic reply with the same request ID, verify the result and retry after editing to check stale responses. Record the OS, versions and result.
 
-Create a normal GitHub release targeting that exact commit with tag `vscode-vX.Y.Z` using the extension version. Attach both files unchanged, add release notes and publish manually. Check the public downloads again. Publish the identical VSIX to Marketplace. The workflow has read-only permissions and never publishes.
+Create a normal GitHub release targeting that exact commit with tag `vscode-vX.Y.Z` using the extension version. Attach both files unchanged, add release notes and publish manually. Check the public downloads again. The Marketplace job uses this same artifact independently of the GitHub release.
 
 ## Verification record
 
