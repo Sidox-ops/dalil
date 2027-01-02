@@ -1,6 +1,6 @@
 # Install a verified Dalil VSIX
 
-Download the VSIX and its matching .sha256 file from the same [VS Code release](https://github.com/Sidox-ops/dalil/releases/tag/vscode-v0.2.4). A skill ZIP cannot be installed in VS Code. No Node.js or npm is needed. In a new folder containing just the pair, verify the filename and digest.
+Download the VSIX and its matching .sha256 file from the same [VS Code release](https://github.com/Sidox-ops/dalil/releases/tag/vscode-v0.2.5). A skill ZIP cannot be installed in VS Code. No Node.js or npm is needed. In a new folder containing just the pair, verify the filename and digest.
 
 - macOS — `shasum -a 256 -c *.vsix.sha256`
 - Linux — `sha256sum -c *.vsix.sha256`
@@ -28,3 +28,5 @@ VSIX 0.2.4 was installed in an empty extensions directory with a fresh profile o
 For an offline build, point `DALIL_VSCE_CLI` at the trusted JavaScript entry point of an existing @vscode/vsce 4.1.1 installation. Run the normal packaging and verification commands. Leave the variable unset for CI.
 
 The macOS test also passed with an accented folder name containing a space. To include real ticket writes in the extension test, set `DALIL_SMOKE_PROJECT` to the canonical absolute path of the disposable test folder containing only the synthetic `lib.rs`. The test creates a ticket, rejects an uppercase check, accepts the corrected reply for the same request, finishes the ticket and reopens it. This leaves a paused ticket in the temporary folder.
+
+Version 0.2.5 passed the same installed extension test on macOS, including ticket progression. The public GitHub download matched the file submitted to Microsoft. All 35 files inside it matched the [CI build](https://github.com/Sidox-ops/dalil/actions/runs/53287052357). Use the checksum distributed with your download, as ZIP metadata can vary between builds.

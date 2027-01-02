@@ -11,9 +11,9 @@
 [![Install in VS Code](https://img.shields.io/badge/Install_in_VS_Code-Dalil-007ACC?style=for-the-badge)](https://marketplace.visualstudio.com/items?itemName=sidox-ops.dalil-mentor)
 -->
 
-[![Download Dalil VSIX](https://img.shields.io/badge/Download_VSIX-0.2.4-007ACC?style=for-the-badge)](https://github.com/Sidox-ops/dalil/releases/download/vscode-v0.2.4/dalil-mentor-0.2.4.vsix)
+[![Download Dalil VSIX](https://img.shields.io/badge/Download_VSIX-0.2.5-007ACC?style=for-the-badge)](https://github.com/Sidox-ops/dalil/releases/download/vscode-v0.2.5/dalil-mentor-0.2.5.vsix)
 
-[SHA-256](https://github.com/Sidox-ops/dalil/releases/download/vscode-v0.2.4/dalil-mentor-0.2.4.vsix.sha256) · [Verify and install](docs/vsix.md) · [Try a commit review with the standalone skill](docs/quickstart.md)
+[SHA-256](https://github.com/Sidox-ops/dalil/releases/download/vscode-v0.2.5/dalil-mentor-0.2.5.vsix.sha256) · [Verify and install](docs/vsix.md) · [Try a commit review with the standalone skill](docs/quickstart.md)
 
 French sidebar · No Dalil account or telemetry · Your chosen AI provider may process code and charge for usage.
 
@@ -25,7 +25,7 @@ Open **Extensions: Install from VSIX…** in VS Code Desktop, then run **Dalil�
 | --- | --- |
 | Review a commit with Codex, Claude Code or Hermes | [Quickstart with the published skill ZIP](docs/quickstart.md) · 0.1.0-beta.1 · No Node.js required |
 | Share project tickets with your agent on macOS or Linux | [Install the skill from main](#install-a-local-skill) · 0.2.0-beta.1 |
-| Use the French VS Code sidebar, including copy-paste with any AI app | [Install the extension](adapters/vscode/README.md) · 0.2.4 · Includes its own helper |
+| Use the French VS Code sidebar, including copy-paste with any AI app | [Install the extension](adapters/vscode/README.md) · 0.2.5 · Includes its own helper |
 
 [Sample review](#a-review-in-practice) · [Privacy](#boundaries-and-privacy)
 
@@ -74,7 +74,7 @@ Continue with [your first review](docs/quickstart.md#2-ask-for-feedback). See th
 
 Local discovery was tested on macOS for each host. **Full mentoring conversations remain unverified.** See [installation and verification](adapters/README.md) for profile overrides, Windows, checksums and removal, and [test evidence](evals/REPORT.md) for versions and limitations.
 
-## VS Code sidebar · 0.2.4
+## VS Code sidebar · 0.2.5
 
 The [French-language sidebar](adapters/vscode/README.md) runs independently of the skill in VS Code Desktop 1.150+. Open one trusted local folder and try **Copier-coller** on a saved file. Git reviews require Python 3.10+ and Git 2.35+. Shared tickets require Python and POSIX filesystem support on macOS or Linux. On Windows, use standalone reviews and chat. [Native CI](https://github.com/Sidox-ops/dalil/actions/runs/53225189968) tested the helper and adapter on all three systems. The installed VS Code UI was tested on macOS only.
 
