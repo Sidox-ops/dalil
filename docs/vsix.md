@@ -20,3 +20,7 @@ Stop on failure. A checksum checks integrity only. Verify the source too. In VS 
 From a successful Dalil CI run for the approved commit, download and extract the **dalil-vsix** artifact. Check its digest as above. Install it in a fresh profile with an empty extensions directory. Open a disposable trusted folder, save a sample function and choose **Copier-coller**. Inspect the request, use a synthetic reply with the same request ID, verify the result and retry after editing to check stale responses. Record the OS, versions and result.
 
 Create a normal GitHub release targeting that exact commit with tag `vscode-vX.Y.Z` using the extension version. Attach both files unchanged, add release notes and publish manually. Check the public downloads again. Publish the identical VSIX to Marketplace. The workflow has read-only permissions and never publishes.
+
+## Verification record
+
+VSIX 0.2.4 was installed in an empty extensions directory with a fresh profile on macOS 26.5.1, VS Code Desktop 1.150.0 arm64. The installed files ran in extension test mode against a disposable lib.rs. The Copier-coller test passed, including a simulated clipboard, mismatched request ID, successful import, cancellation and a stale buffer. No live model or Marketplace installation was involved.
