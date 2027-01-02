@@ -63,6 +63,7 @@ async function read(agent,repo,selected,signal) {
 function excerpts(replies) {
   const text=replies.slice(-16).join('\n\n').replace(/```[\s\S]*?(?:```|$)/g,'[extrait retiré]')
     .replace(/\]\((?:\/|file:)[^)]*\)/g,']').replace(/\/(?:Users|home)\/[^\s]+/g,'[chemin]')
+    .replace(/[a-z]:[\\/][^\s]+/gi,'[chemin]')
     .split('\n').filter(l=>!/(?:token|secret|password|api[_-]?key|authorization|BEGIN .*PRIVATE KEY|github_pat_|gh[pousr]_|sk-\w{10})/i.test(l))
     .join('\n').trim().slice(-16000)
   if(!text) throw Error('Aucun texte de mentor récupérable dans cette conversation.')

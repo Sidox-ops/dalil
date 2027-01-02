@@ -2,8 +2,12 @@ const path = require('node:path')
 const {files} = require('./model')
 const {skill,python,rules:readRules} = require('./runtime')
 async function scope(repo, commit, signal) {
-  const data = await python(path.join(skill,'scripts/dalil.py'),['review-scope','--repo',repo,'--full',
-    ...(commit ? ['--commit','HEAD'] : ['--wip'])],{},signal)
+  const data = await python(path.join(skill,'scripts/dalil.py'),['review-scope','--root-only','--repo',repo,'--full',
+    ...(commit ? ['--commit','HEAD'] : ['--wip'])],{},signal).catch(err=>{
+    if(signal?.aborted) throw err
+    if(err.message.includes('Python')) throw err
+    throw Error('Revue Git impossible. Vérifie Git 2.35+, ouvre la racine du dépôt et vérifie le commit ou choisis le fichier ouvert.')
+  })
   for(const label of Object.keys(data.patches)) {
     if(/^[^:]+:\.dalil\//.test(label)) delete data.patches[label]
   }

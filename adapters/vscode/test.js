@@ -130,3 +130,100 @@ test('pasted replies identify only trusted fields and can be fixed in place',()=
   })
   assert.equal(submit({...ticket,id:'B'}).tickets.length,2)
 })
+
+const fs=require('node:fs')
+const os=require('node:os')
+const path=require('node:path')
+function sample(t) {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'dalil école '))
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+  return root
+}
+
+test('discovery ignores relative entries, directories and workspace executables',t=>{
+  const {candidates}=require('./executables')
+  const root=sample(t)
+  const name=path.parse(process.execPath).name
+  const dir=path.dirname(process.execPath)
+  assert.deepEqual(candidates(name,root,['.',dir]),[process.execPath])
+  assert.deepEqual(candidates(name,dir,[dir]),[])
+  fs.mkdirSync(path.join(root,path.basename(process.execPath)))
+  assert.deepEqual(candidates(name,undefined,[root]),[])
+  assert.equal(excerpts(['Exemple C:\\Users\\Example\\repo\\main.js']),'Exemple [chemin]')
+})
+
+test('native helper distinguishes an empty project from unsupported planning and corrupt data',async t=>{
+  const root=sample(t)
+  const {board}=require('./runtime')
+  const initial=await board(root)
+  if(process.platform==='win32') {
+    assert.equal(initial.revision,'unsupported')
+    await assert.rejects(board(root,'propose',{}),/Planification/)
+    assert(!fs.existsSync(path.join(root,'.dalil')))
+  } else {
+    assert.equal(initial.revision,'empty')
+    fs.mkdirSync(path.join(root,'.dalil'))
+    fs.writeFileSync(path.join(root,'.dalil','project.json'),'{')
+    await assert.rejects(board(root),/impossible/)
+  }
+})
+
+test('standalone controller previews, cancels and rechecks a saved file without planning writes',async t=>{
+  const root=sample(t)
+  const folder={uri:{scheme:'file',fsPath:root},name:'Sample'}
+  const file=path.join(root,'src','école.js')
+  fs.mkdirSync(path.dirname(file))
+  fs.writeFileSync(file,'const n=1')
+  const doc={uri:{scheme:'file',fsPath:file},getText:()=>fs.readFileSync(file,'utf8')}
+  const noop=()=>{}
+  const mock={
+    ExtensionMode:{Test:2,Development:1},env:{},commands:{registerCommand:noop},
+    window:{activeTextEditor:{document:doc},onDidChangeActiveTextEditor:noop,registerWebviewViewProvider:noop},
+    workspace:{workspaceFolders:[folder],getWorkspaceFolder:()=>folder,asRelativePath:()=>path.relative(root,file),
+      createFileSystemWatcher:()=>({onDidChange:noop,onDidCreate:noop,onDidDelete:noop}),
+      onDidChangeTextDocument:noop,onDidChangeWorkspaceFolders:noop}
+  }
+  const store={get:k=>k==='agent'?manual.name:undefined}
+  const actions=[]
+  const api=require('./extension').activate({extensionMode:2,workspaceState:store,subscriptions:[]},mock,
+    async (repo,action='show')=>{
+      actions.push(action)
+      return {revision:'unsupported',standalone:'Indisponible',tickets:[]}
+    })
+  t.after(()=>require('./runtime').setWorkspaceRoot(()=>undefined))
+  const {receive,inspect}=api
+  await receive({action:'ready'})
+  for(const action of ['manual','plan','accept','finish','import']) await receive({action})
+  assert.match(inspect().error,/indisponibles/)
+  let copied
+  api.setClipboard({writeText:async text=>{copied=text}})
+  const tick=()=>new Promise(resolve=>setImmediate(resolve))
+  for(const mode of ['cancel','correct','stale']) {
+    const pending=api.prepare('file')
+    await tick()
+    assert.deepEqual(inspect().preview.files,['src/école.js'])
+    if(mode==='cancel') {
+      await receive({action:'cancel'})
+      await pending
+      assert.equal(copied,undefined)
+      continue
+    }
+    await receive({action:'send'})
+    await tick()
+    const id=inspect().handoff
+    assert(copied.includes(id))
+    const reply=checks=>receive({action:'reply',id,text:JSON.stringify({requestId:id,checks,summary:'OK',findings:[]})})
+    if(mode==='correct') {
+      await reply(['OK'])
+      await tick()
+      assert.match(inspect().error,/checks\[0\]/)
+      assert.equal(inspect().handoff,id)
+    } else fs.writeFileSync(file,'const n=2')
+    await reply([])
+    await pending
+    if(mode==='stale') assert.match(inspect().error,/changé/)
+    assert.equal(inspect().state.reviews.length,1)
+  }
+  assert(actions.every(action=>action==='show'))
+  assert(!fs.existsSync(path.join(root,'.dalil')))
+})

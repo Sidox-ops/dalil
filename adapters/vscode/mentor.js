@@ -42,7 +42,8 @@ function planPrompt(board,brief,imported=false) {
 function chatPrompt(board,state,messages,text) {
   const last=state.reviews[0]
   return [teaching,rules('mentoring'),
-    'Réponds au dernier message. Sois concis et concret. Aide à cadrer le projet, comprendre un retour ou choisir un prochain pas. Ne prétends jamais avoir lu des fichiers, lancé des tests ou modifié un parcours. Pour créer des tickets, indique le bouton « Proposer des tickets ».',
+    'Réponds au dernier message. Sois concis et concret. Aide à cadrer le projet, comprendre un retour ou choisir un prochain pas. Ne prétends jamais avoir lu des fichiers, lancé des tests ou modifié un parcours. ',
+    board.standalone?'La planification est indisponible. Propose un exercice en conversation.':'Pour créer des tickets, indique le bouton « Proposer des tickets ».',
     JSON.stringify({project:board.project,ticket:state.ticket,review:last && {summary:last.summary,findings:last.findings},
       history:messages.slice(-8),question:text},null,2)].join('\n')
 }

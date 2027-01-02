@@ -63,6 +63,12 @@ class Dalil(unittest.TestCase):
     def contents(self):
         return {str(p): hashlib.sha256(p.read_bytes()).digest() for p in self.repo.rglob('*') if p.is_file()}
 
+    def test_editor_scope_stays_within_selected_folder(self):
+        self.commit()
+        self.repo = self.repo / 'nested'
+        self.repo.mkdir()
+        self.assertIn('root', self.cli('review-scope', '--root-only', '--wip', fail=True)['error'])
+
     def test_empty(self):
         orig = self.contents()
         self.assertEqual(self.init()['preferences']['tone'], 'warm')

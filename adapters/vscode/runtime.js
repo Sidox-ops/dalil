@@ -5,19 +5,14 @@ const path = require('node:path')
 const skill = fs.existsSync(path.join(__dirname,'core/scripts/backlog.py'))
   ? path.join(__dirname,'core') : path.resolve(__dirname,'../../dalil')
 const rules = name => fs.readFileSync(path.join(skill,'references',name+'.md'),'utf8')
-function binary(name) {
-  const candidates = [
-    ...(name === 'codex' ? ['/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex'] : []),
-    ...['/opt/homebrew/bin','/usr/local/bin',path.join(os.homedir(),'.local/bin'),
-      ...(process.env.PATH || '').split(path.delimiter)].filter(p=>path.isAbsolute(p)).map(p=>path.join(p,name))
-  ]
-  return candidates.find(p=>{try { fs.accessSync(p,fs.constants.X_OK); return true } catch {return false}})
-}
-function run(name, args, {cwd=os.homedir(),signal,input='',timeout=180000,helper=false}={}) {
-  const bin = binary(name)
-  if (!bin) throw Error(name+' introuvable. Vérifie son installation et redémarre VS Code.')
+const {candidates,interpreters}=require('./executables')
+let workspaceRoot=()=>undefined
+function setWorkspaceRoot(getRoot) { workspaceRoot=getRoot }
+function binary(name) { return candidates(name,workspaceRoot())[0] }
+function run(name, args, {cwd=os.homedir(),signal,input='',timeout=180000,helper=false,bin=binary(name)}={}) {
+  if (!bin) throw Error(name+' introuvable. Vérifie le PATH et redémarre VS Code, ou choisis Copier-coller.')
   return new Promise((resolve,reject)=>{
-    const child = execFile(bin,args,{cwd,signal,timeout,maxBuffer:4*1024*1024},(err,out,stderr)=>{
+    const child = execFile(bin,args,{cwd,windowsHide:true,signal,timeout,maxBuffer:4*1024*1024},(err,out,stderr)=>{
       if (!err) return resolve(out)
       let message = 'Échec de '+name+'. Vérifie la connexion et les droits du client local.'
       if(helper) {
@@ -35,12 +30,36 @@ function run(name, args, {cwd=os.homedir(),signal,input='',timeout=180000,helper
     child.stdin.end(input)
   })
 }
-async function python(script,args,data,signal) {
-  const out=await run('python3',['-I','-B',script,...args],{helper:true,input:JSON.stringify(data),signal,timeout:30000})
-  return JSON.parse(out)
+let cached
+async function interpreter() {
+  const root=workspaceRoot()
+  if(cached && cached.root===root) return cached.command
+  for(const [bin,...args] of interpreters(root)) {
+    try {
+      const version=await run('Python',[...args,'-c','import sys; print(sys.version_info[:2] >= (3,10) and sys.version_info.major == 3)'],
+        {bin,timeout:4000})
+      if(version.trim()==='True') {
+        cached={root,command:[bin,...args]}
+        return cached.command
+      }
+    } catch {}
+  }
 }
-function board(repo, action='show', data={}) {
+const missing='Python 3.10+ introuvable. Vérifie le PATH puis redémarre VS Code.'
+async function python(script,args,data,signal) {
+  const command=await interpreter()
+  if(!command) throw Error(missing)
+  const [bin,...flags]=command
+  const out=await run('Python',[...flags,script,...args],{bin,helper:true,input:JSON.stringify(data),signal,timeout:30000})
+  try {return JSON.parse(out)} catch {throw Error('Réponse locale illisible. Vérifie ton installation de Dalil.')}
+}
+async function board(repo, action='show', data={}) {
+  if(action==='show' && !await interpreter()) {
+    if(fs.lstatSync(path.join(repo,'.dalil'),{throwIfNoEntry:false}))
+      throw Error(missing+' Impossible de vérifier le parcours existant.')
+    return {revision:'no-python',standalone:missing,project:null,tickets:[],blocked:{},active:null}
+  }
   return python(path.join(skill,'scripts/backlog.py'),[action,'--repo',repo,
     ...(['validate','show'].includes(action)?[]:['--confirm'])],data)
 }
-module.exports={skill,rules,binary,run,python,board}
+module.exports={skill,rules,binary,run,python,board,setWorkspaceRoot}

@@ -30,6 +30,7 @@
     "history.js",
     "history.py",
     "runtime.js",
+    "executables.js",
     "mentor.js",
     "manual.js",
     "sessions.js",

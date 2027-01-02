@@ -58,6 +58,7 @@ def arguments() -> argparse.Namespace:
     parser = Parser(allow_abbrev=False)
     parser.add_argument("action", choices=ACTIONS)
     parser.add_argument("--repo", default=".")
+    parser.add_argument("--root-only", action="store_true")
     group = parser.add_mutually_exclusive_group()
     for flag in ("branch", "commit", "pr"):
         group.add_argument("--" + flag)
@@ -141,6 +142,7 @@ def main() -> Json | list[Json]:
     if top:
         project = Path(top).resolve(strict=True)
         require(path.is_relative_to(project), "Git root outside selected project")
+        require(not args.root_only or path == project, "open the Git root for this review")
         path = project
     common = val(path, "rev-parse", "--path-format=absolute", "--git-common-dir") if top else None
     require(not top or common, "Git common directory unavailable")

@@ -21,16 +21,14 @@ Requires Python 3.10+. An existing dalil folder is kept intact.
 `;
 
 function doctor(skill) {
-  const interpreters = process.platform === 'win32'
-    ? [['py', '-3'], ['python3'], ['python']]
-    : [['python3']];
-
-  for (const [command, ...args] of interpreters) {
-    const result = spawnSync(command, [...args, '-I', '-B',
+  const { interpreters } = require('../adapters/vscode/executables');
+  for (const [command, ...args] of interpreters(root)) {
+    const result = spawnSync(command, [...args,
       join(skill, 'scripts', 'dalil.py'), 'doctor'], { encoding: 'utf8', timeout: 30_000 });
     if (result.status !== 0) continue;
 
-    const report = JSON.parse(result.stdout);
+    let report;
+    try { report = JSON.parse(result.stdout); } catch { continue; }
     const [major, minor] = report.python.split('.').map(Number);
     if (major === 3 && minor >= 10) return result.stdout.trim();
   }

@@ -71,7 +71,7 @@ def validate(project, tickets):
     blocked = {k: [d for d in deps if by_id[d]["status"] != "done"] for k, deps in graph.items()}
     for k, deps in blocked.items():
         check(not deps or by_id[k]["status"] not in ("in_progress", "done"),
-              "Prérequis incomplets pour " + k + ".")
+              "Prérequis incomplets pour un ticket actif ou terminé.")
     return active, blocked
 
 
@@ -138,6 +138,9 @@ def read_json(folder, name):
           "Fichier de planification non pris en charge.")
     handle = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=folder)
     with os.fdopen(handle, "rb") as stream:
+        opened = os.fstat(handle)
+        check(os.path.samestat(info, opened) and stat.S_ISREG(opened.st_mode) and opened.st_nlink == 1,
+              "Fichier de planification remplacé pendant la lecture.")
         raw = stream.read(LIMIT + 1)
     check(len(raw) <= LIMIT)
     parsed = json.loads(raw)
@@ -171,12 +174,23 @@ def write_json(folder, name, data):
 
 
 def execute(repo, action, payload, confirm):
-    check(os.open in os.supports_dir_fd and hasattr(os, "O_NOFOLLOW"), "Backlog local disponible sous macOS et Linux.")
     check(repo.is_absolute() and repo.is_dir() and not repo.is_symlink())
     path = repo / ".dalil"
     write = action not in ("show", "validate")
     check(not write or confirm, "Confirmation nécessaire.")
-    if not path.exists() and not path.is_symlink():
+    supported = ({os.open, os.stat, os.unlink, os.rename} <= os.supports_dir_fd
+                 and os.stat in os.supports_follow_symlinks
+                 and all(hasattr(os, flag) for flag in ("O_DIRECTORY", "O_NOFOLLOW", "O_NONBLOCK")))
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        info = None
+    if not supported:
+        check(action == "show", "Planification partagée disponible sous macOS et Linux.")
+        return dict(describe(None, []), revision="unsupported", standalone=(
+            "Planification partagée indisponible sur ce système."
+            + (" Le dossier .dalil existant ne peut pas être vérifié." if info else "")))
+    if info is None:
         empty = describe(None, [])
         if action == "show":
             return empty
@@ -186,6 +200,8 @@ def execute(repo, action, payload, confirm):
         path.mkdir(mode=0o700)
     folder = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
+        if info is not None:
+            check(os.path.samestat(info, os.fstat(folder)), "Dossier .dalil remplacé.")
         if not write:
             board = load(folder)
             return board if action == "show" else transition(board, "propose", payload)
@@ -221,7 +237,7 @@ if __name__ == "__main__":
     try:
         raw = sys.stdin.buffer.read(LIMIT + 1) if args.action != "show" else b"{}"
         check(len(raw) <= LIMIT)
-        print(json.dumps(execute(args.repo, args.action, json.loads(raw), args.confirm), ensure_ascii=False))
+        print(json.dumps(execute(args.repo, args.action, json.loads(raw), args.confirm)))
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError) as error:
         print(json.dumps({"error": str(error) if type(error) is ValueError else
                           "Lecture ou écriture impossible. Vérifie les fichiers .dalil et leurs droits."}))

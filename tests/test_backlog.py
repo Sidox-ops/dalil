@@ -5,6 +5,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+import importlib.util
 
 SCRIPT = Path(os.environ.get("BUNDLE", Path(__file__).resolve().parents[1] / "dalil")) / "scripts/backlog.py"
 
@@ -12,6 +14,20 @@ SCRIPT = Path(os.environ.get("BUNDLE", Path(__file__).resolve().parents[1] / "da
 def ticket(key, deps=None):
     return dict(id=key, title="Calculate", task="Calculate the result", criteria=["100 returns 5"],
                 dependsOn=deps or [])
+
+
+class Capabilities(unittest.TestCase):
+    def test_missing_directory_descriptors_never_write(self):
+        spec = importlib.util.spec_from_file_location("backlog", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(os, "supports_dir_fd", set()):
+            repo = Path(tmp)
+            self.assertTrue(module.execute(repo, "show", {}, False)["standalone"])
+            for action in ("propose", "validate", "start", "finish", "reopen", "pause"):
+                with self.assertRaisesRegex(ValueError, "Planification"):
+                    module.execute(repo, action, {}, True)
+            self.assertFalse((repo / ".dalil").exists())
 
 
 @unittest.skipUnless(os.open in os.supports_dir_fd and hasattr(os, 'O_NOFOLLOW'), 'POSIX adapter')
@@ -34,6 +50,7 @@ class Backlog(unittest.TestCase):
         return value
 
     def test_graph(self):
+        self.assertEqual(self.run_cli("show")["revision"], "empty")
         plan = dict(project=self.project, tickets=[ticket("A"), ticket("B", ["A"]), ticket("C")], start="A")
         self.run_cli("validate", **plan)
         self.run_cli("propose", False, False, **plan)

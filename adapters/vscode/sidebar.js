@@ -57,6 +57,10 @@ function ticketList(t,board,draft=false) {
     ${t.dependsOn.length?`<small>Prérequis · ${t.dependsOn.map(esc).join(', ')}</small>`:''}${action}${!draft && (done || t.status==='paused')?btn('archive','Consulter les revues',t.id,'link'):''}</details>`
 }
 function projectBody(b) {
+  if(b.standalone) return `<h2>Revue sans ticket</h2>
+    <p>Ouvre un fichier source enregistré, lance une revue et vérifie la demande avant de la partager.</p>
+    <strong>${esc(state.active || 'Aucun fichier ouvert')}</strong>
+    <p>${esc(b.standalone)} Création, import et suivi des tickets indisponibles. Aucune écriture dans .dalil.</p>`
   if(!b.project) return `<div class="welcome">${icon('compass')}<h1>Par où commencer ?</h1>
     <p>Décris ce que tu veux construire ou reprends une conversation avec ton mentor.</p></div>
     ${state.legacy?btn('legacy','Récupérer mon ticket local','','link'):''}
@@ -160,7 +164,7 @@ function chatBody() {
     ${rows || `<div class="welcome">${icon('compass')}<h2>Comment puis-je t’aider ?</h2></div>
       ${btn('prefill',esc(hint),hint,'choice')}
       ${state.reviews.length?btn('prefill','Comprendre la dernière revue','Explique-moi le dernier retour avec un exemple différent.','choice'):''}`}
-    ${rows?btn('fromChat','Proposer des tickets '+icon('arrow'),'','link'):''}`
+    ${rows && !state.board.standalone?btn('fromChat','Proposer des tickets '+icon('arrow'),'','link'):''}`
 }
 const displayName=agent=>agent==='Claude'?'Claude Code':agent==='Claude Desktop'?'Copier-coller':agent
 function chooseBody({options,welcome}) {
@@ -192,10 +196,10 @@ function menu() {
   return `<header>${icon('folder')}<b>${esc(state.project)}</b>
     <button class="agent" data-action="agent" title="Changer de mentor">${state.manualMode?icon("copy"):""}${esc(displayName(state.agent))} ${icon("down")}</button>
     <details id="menu"><summary aria-label="Options">•••</summary><section>
-      ${btn('refresh','Actualiser le parcours')}${btn('manual','Créer un ticket')}${btn('import','Importer un fil')}
+      ${btn('refresh','Actualiser le parcours')}${state.board.standalone?'':btn('manual','Créer un ticket')+btn('import','Importer un fil')}
       ${state.agent==='Hermes'?btn('model','Modèle · '+esc(state.model||'par défaut')):''}
-      ${btn('persist',state.saveLocally?'✓ Historique local activé':'Conserver mes revues ici')}
-      <small>Sur cet ordinateur, par ticket · 20 revues maximum</small>
+      ${state.board.standalone?'':btn('persist',state.saveLocally?'✓ Historique local activé':'Conserver mes revues ici')}
+      ${state.board.standalone?'':'<small>Sur cet ordinateur, par ticket · 20 revues maximum</small>'}
     </section></details></header>`
 }
 let drafts={},previousScreen
@@ -220,7 +224,7 @@ function render() {
   const expanded=[...app.querySelectorAll('main details[open]')].map(e=>e.dataset.key||e.querySelector('summary')?.textContent)
   previousScreen=screen
   if(!project || !board) {
-    app.innerHTML=`<main><h2>${project?'Parcours indisponible':'Ouvre un projet'}</h2><p>${esc(error || 'Choisis un dossier local pour retrouver ton parcours.')}</p>
+    app.innerHTML=`<main><h2>${project?'Parcours indisponible':'Ouvre un projet'}</h2><p>${esc(error || 'Ouvre un seul dossier local de confiance pour commencer.')}</p>
       ${project?primary('refresh','Réessayer'):primary('open','Ouvrir un dossier')}</main>`
     return
   }
@@ -252,7 +256,7 @@ function render() {
       intro=`<div class="identity"><div class="row"><strong>${esc(t.id)}</strong>
         <span class="badge ${label==='À corriger'?'issue':label==='À revérifier'?'advice':''}">${label}</span></div><h1>${esc(t.title)}</h1></div>`
     }
-    nav='<nav>'+[['project','Projet'],['ticket','Ticket'],['reviews','Revues'],['chat','Mentor']].map(([k,label])=>
+    nav='<nav>'+[['project','Projet'],['ticket','Ticket'],['reviews','Revues'],['chat','Mentor']].filter(([k])=>k!=='ticket'||!board.standalone).map(([k,label])=>
       `<button data-action="${k}" aria-pressed="${tab===k}">${label}${k==='reviews'&&reviews.length?`<span>${reviews.length}</span>`:''}</button>`).join('')+'</nav>'
     if(tab==='project') body=projectBody(board)
     if(tab==='ticket') body=ticketBody(t)

@@ -8,6 +8,7 @@
   "engines": { "node": ">=22" },
   "files": [
     "bin/dalil.cjs",
+    "adapters/vscode/executables.js",
     "dalil/SKILL.md",
     "dalil/agents/openai.yaml",
     "dalil/assets/**/*.json",

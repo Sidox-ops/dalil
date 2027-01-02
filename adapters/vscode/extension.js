@@ -1,23 +1,23 @@
-const vscode = require('vscode')
-const {window, workspace, commands, Uri} = vscode
 const fs = require('node:fs')
 const path = require('node:path')
 const {randomBytes} = require('node:crypto')
 const {fileScope, files, validated} = require('./model')
 const api = require('./review')
-const {board:backlog} = require('./runtime')
+const runtime = require('./runtime')
+const {inside} = require('./executables')
 const {sessionStore,canFinish,key} = require('./sessions')
 const mentor = require('./mentor')
 const manual = require('./manual')
 const history = require('./history')
 
-function activate(ctx) {
+function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
+  const {window, workspace, commands, Uri} = vscode
   const {subscriptions, workspaceState:store} = ctx
   const sessions = sessionStore(store)
   let clipboard = vscode.env.clipboard
   let view, job, preview, status = '', error = '', proposal, lastRead, loading, tab
   let saveLocally = store.get('saveLocally',false)
-  let agent = store.get('agent','Codex')
+  let agent = store.get('agent',manual.name)
   if(agent==='Claude Desktop') agent=manual.name // Previous workspace setting
   if(agent==='Claude') agent='Claude Code'
   let chooser, handoff
@@ -27,12 +27,14 @@ function activate(ctx) {
   let state = {ticket:null,checks:[],reviews:[]}
   const root = () => workspace.workspaceFolders?.length === 1 &&
     workspace.workspaceFolders[0].uri.scheme === 'file' ? workspace.workspaceFolders[0] : undefined
+  runtime.setWorkspaceRoot(()=>root()?.uri.fsPath)
+  const relative=uri=>workspace.asRelativePath(uri,false).split(path.sep).join('/')
   let editor = window.activeTextEditor
   function activeFile() {
     const doc = editor?.document
     if (!root() || !doc || doc.isClosed || doc.uri.scheme !== 'file' ||
         workspace.getWorkspaceFolder(doc.uri)?.uri.fsPath !== root().uri.fsPath) return
-    return workspace.asRelativePath(doc.uri, false)
+    return relative(doc.uri)
   }
   const conversations = new Map()
   function threads() {
@@ -66,6 +68,12 @@ function activate(ctx) {
       chooser,manualMode:manualMode(),
       handoff:handoff && {id:handoff.id,kind:handoff.kind,label:handoff.label},
       project:root()?.name,active:activeFile()})
+  }
+  function planningAvailable() {
+    if(!board?.standalone) return !!board
+    error=board.standalone+' Création, import et suivi des tickets indisponibles. Ouvre un fichier enregistré pour une revue.'
+    draw()
+    return false
   }
   function apply(next) {
     const changed = next?.revision !== board?.revision
@@ -110,6 +118,7 @@ function activate(ctx) {
     draw()
     try {
       const current=await backlog(repo)
+      if(controller.signal.aborted) return
       if(current.revision!==board.revision) {
         apply(current)
         throw Error('Le parcours a changé. Vérifie le ticket avant de continuer.')
@@ -220,7 +229,7 @@ function activate(ctx) {
   async function define() {
     await focus()
     if(!board) await refresh()
-    if(!job){ chooser=undefined; tab='manual'; draw() }
+    if(!job && planningAvailable()){ chooser=undefined; tab='manual'; draw() }
   }
   function dirty(repo) {
     return workspace.textDocuments.some(doc=>doc.isDirty && workspace.getWorkspaceFolder(doc.uri)?.uri.fsPath===repo)
@@ -228,7 +237,8 @@ function activate(ctx) {
   function localPath(repo, name) {
     const absolute = path.resolve(repo, name)
     const real = fs.realpathSync(absolute)
-    if (!real.startsWith(fs.realpathSync(repo)+path.sep) || path.relative(repo,absolute)!==name)
+    const canonical=path.relative(repo,absolute).split(path.sep).join('/')
+    if (!inside(fs.realpathSync(repo),real) || canonical!==name)
       throw Error('Le fichier doit appartenir au dossier ouvert.')
     return absolute
   }
@@ -245,13 +255,16 @@ function activate(ctx) {
     const file=activeFile()
     const doc=editor?.document
     return busy('Choix du périmètre…',async (repo,signal)=>{
+      if(board.revision==='no-python' && !file)
+        throw Error('Ouvre et enregistre un fichier source dans ce dossier pour le faire relire.')
       const choices=[
         ...(file ? [{label:'Fichier ouvert',description:file,kind:'file'}] : []),
         {label:'Changements en cours',description:'Modifications enregistrées',kind:'wip'},
         {label:'Dernier commit',description:'HEAD comparé à son parent',kind:'commit'}
       ]
+      if(board.revision==='no-python') choices.splice(1)
       const pick=kind ? choices.find(c=>c.kind===kind) :
-        await window.showQuickPick(choices,{title:'Que faut-il examiner ?'},signalToken(signal))
+        choices.length===1 ? choices[0] : await window.showQuickPick(choices,{title:'Que faut-il examiner ?'},signalToken(signal))
       if(!pick || signal.aborted) return
       const read=async()=>{
         if(repo!==root()?.uri.fsPath) throw Error('Le projet a changé.')
@@ -312,6 +325,7 @@ function activate(ctx) {
     })
   }
   function importChat() {
+    if(!planningAvailable()) return
     return busy('Recherche des conversations du projet…',async (repo,signal)=>{
       const options=['Codex','Claude','Hermes'].map(label=>({label,description:'Historique local · '+root().name}))
       const source=await window.showQuickPick(options,{title:'Où as-tu discuté de ce projet ?'},signalToken(signal))
@@ -360,7 +374,7 @@ function activate(ctx) {
     if(action==='ready') {
       await refresh()
       if(!job && board && !chooser) {
-        if(!board.project && !store.get('agent')) await choose(true)
+        if(!store.get('agent')) await choose(true)
         else if(agent==='Claude Code') await choose(false,true)
       }
       ready()
@@ -376,6 +390,7 @@ function activate(ctx) {
     if(action==='refresh') return refresh()
     if(action==='open') return commands.executeCommand('vscode.openFolder')
     if(!board) return
+    if(['editDraft','archive','accept','plan','import','manual','legacy','start','pause','finish','reopen','persist'].includes(action) && !planningAvailable()) return
     if(action==='archive') {
       if(!board.tickets.some(t=>t.id===id)) return
       archived=sessions.open({...board,active:id})
@@ -441,7 +456,7 @@ function activate(ctx) {
     {dispose:()=>clearTimeout(debounce)},
     workspace.onDidChangeTextDocument(event=>{
       if(!event.contentChanges.length || event.document.uri.scheme!=='file' || !state.reviews.length) return
-      const file=workspace.asRelativePath(event.document.uri,false)
+      const file=relative(event.document.uri)
       if(!changedSinceReview && state.reviews[0].files?.includes(file)) {
         changedSinceReview=true
         lastRead=undefined

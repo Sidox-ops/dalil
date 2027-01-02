@@ -71,9 +71,9 @@ def hermes(repo, selected):
 
 if __name__ == "__main__":
     try:
-        data = json.load(sys.stdin)
+        data = json.load(sys.stdin.buffer)
         print(json.dumps({"result": {"Claude": claude, "Hermes": hermes}[data["agent"]](
-            data["repo"], data.get("selected"))}, ensure_ascii=False))
+            data["repo"], data.get("selected"))}))
     except (OSError, sqlite3.Error, ValueError, KeyError, TypeError, AttributeError):
         print(json.dumps({"error": "Historique local incompatible ou inaccessible."}))
         sys.exit(2)
