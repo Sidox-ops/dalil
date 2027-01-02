@@ -8,11 +8,15 @@ const {inside} = require('./executables')
 const {sessionStore,canFinish,key} = require('./sessions')
 const mentor = require('./mentor')
 const manual = require('./manual')
+const {translate,supported} = require('./i18n')
 const history = require('./history')
 
 function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
   const {window, workspace, commands, Uri} = vscode
   const {subscriptions, workspaceState:store} = ctx
+  const savedLanguage=ctx.globalState?.get('language')
+  let language=supported(savedLanguage)?savedLanguage:'fr'
+  const tr=(key,...args)=>translate(language,key,...args)
   const sessions = sessionStore(store)
   let clipboard = vscode.env.clipboard
   let view, job, preview, status = '', error = '', proposal, lastRead, loading, tab
@@ -63,7 +67,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
     if (!view) return
     const navigation=tab
     tab=undefined
-    return view.webview.postMessage({...state,busy:!!job,status,error,preview,proposal,changedSinceReview,finish:!!lastRead && canFinish(state.ticket,state.reviews[0]),board,agent,model,chat:chat(),current:threads().current,threads:threads().rows.map(r=>r[0]?.text.slice(0,55) || "Nouveau fil"),
+    return view.webview.postMessage({...state,language,busy:!!job,status:tr(status),error:tr(error),preview,proposal,changedSinceReview,finish:!!lastRead && canFinish(state.ticket,state.reviews[0]),board,agent,model,chat:chat(),current:threads().current,threads:threads().rows.map(r=>r[0]?.text.slice(0,55) || tr('Nouveau fil')),
       tab:navigation,archived,saveLocally,legacy:!!store.get('personal') && !board?.project,
       chooser,manualMode:manualMode(),
       handoff:handoff && {id:handoff.id,kind:handoff.kind,label:handoff.label},
@@ -71,7 +75,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
   }
   function planningAvailable() {
     if(!board?.standalone) return !!board
-    error=board.standalone+' Création, import et suivi des tickets indisponibles. Ouvre un fichier enregistré pour une revue.'
+    error=tr(board.standalone)+' '+tr('Création, import et suivi des tickets indisponibles. Ouvre un fichier enregistré pour une revue.')
     draw()
     return false
   }
@@ -145,12 +149,12 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       draw()
     })
     preview=undefined
-    status=manualMode()?'Préparation de la copie…':'Réponse de '+agent+'…'
+    status=manualMode()?'Préparation de la copie…':tr('Réponse de')+' '+agent+'…'
     draw()
     return ok && !job.signal.aborted
   }
   async function exchange(kind,data,signal,validate,verify) {
-    const request=manualMode()?manual.request(kind,data.prompt):null
+    const request=manualMode()?manual.request(kind,data.prompt,language):null
     if(request || kind!=='chat') {
       if(!await confirm({...data,prompt:request?.prompt ?? data.prompt})) return
     }
@@ -178,7 +182,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       error=''
       if(verify) await verify()
       if(signal.aborted) return
-      try { return await validate(manual.response(request,text)) }
+      try { return await validate(manual.response(request,text,language)) }
       catch(e) { error=e.message }
     }
   }
@@ -194,7 +198,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       const payload={id,revision:board.revision}
       if(action==='start' && board.blocked[id]?.length) throw Error('Termine les tickets prérequis.')
       if(action==='start' && board.active && board.active!==id) {
-        const approve=await window.showInformationMessage('Mettre '+board.active+' en pause et démarrer '+id+' ?', {modal:true}, 'Changer de ticket')
+        const approve=await window.showInformationMessage(tr('Mettre {0} en pause et démarrer {1} ?',board.active,id), {modal:true}, tr('Changer de ticket'))
         if(!approve) return
         payload.pause=board.active
       }
@@ -258,13 +262,13 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       if(board.revision==='no-python' && !file)
         throw Error('Ouvre et enregistre un fichier source dans ce dossier pour le faire relire.')
       const choices=[
-        ...(file ? [{label:'Fichier ouvert',description:file,kind:'file'}] : []),
-        {label:'Changements en cours',description:'Modifications enregistrées',kind:'wip'},
-        {label:'Dernier commit',description:'HEAD comparé à son parent',kind:'commit'}
+        ...(file ? [{label:tr('Fichier ouvert'),description:file,kind:'file'}] : []),
+        {label:tr('Changements en cours'),description:tr('Modifications enregistrées'),kind:'wip'},
+        {label:tr('Dernier commit'),description:tr('HEAD comparé à son parent'),kind:'commit'}
       ]
       if(board.revision==='no-python') choices.splice(1)
       const pick=kind ? choices.find(c=>c.kind===kind) :
-        choices.length===1 ? choices[0] : await window.showQuickPick(choices,{title:'Que faut-il examiner ?'},signalToken(signal))
+        choices.length===1 ? choices[0] : await window.showQuickPick(choices,{title:tr('Que faut-il examiner ?')},signalToken(signal))
       if(!pick || signal.aborted) return
       const read=async()=>{
         if(repo!==root()?.uri.fsPath) throw Error('Le projet a changé.')
@@ -282,7 +286,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       if(signal.aborted) return
       const paths=files(data)
       const previous=state.reviews.find(r=>r.files?.some(name=>paths.includes(name)))
-      const prompt=api.request(state.ticket,previous?.findings.filter(f=>paths.includes(f.file)),data)
+      const prompt=api.request(state.ticket,previous?.findings.filter(f=>paths.includes(f.file)),data,language)
       const label=pick.label+(data.head?' · '+data.head.slice(0,7):'')
       const verify=async()=>{
         if((await read()).snapshot!==data.snapshot) throw Error('Le code a changé. Relance la revue sur la nouvelle version.')
@@ -307,8 +311,8 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
   }
 
   async function generate(repo,brief,signal,imported=false) {
-    const prompt=mentor.planPrompt(board,brief,imported)
-    const label=imported?'Extraction des tickets':'Proposition de parcours'
+    const prompt=mentor.planPrompt(board,brief,imported,language)
+    const label=imported?tr('Extraction des tickets'):tr('Proposition de parcours')
     const plan=await exchange('plan',{label,files:[],prompt},signal,
       output=>validatedPlan(repo,{project:output.project,tickets:output.tickets}),()=>checkBoard(repo))
     if(!plan || signal.aborted) return
@@ -327,14 +331,14 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
   function importChat() {
     if(!planningAvailable()) return
     return busy('Recherche des conversations du projet…',async (repo,signal)=>{
-      const options=['Codex','Claude','Hermes'].map(label=>({label,description:'Historique local · '+root().name}))
-      const source=await window.showQuickPick(options,{title:'Où as-tu discuté de ce projet ?'},signalToken(signal))
+      const options=['Codex','Claude','Hermes'].map(label=>({label,description:tr('Historique local')+' · '+root().name}))
+      const source=await window.showQuickPick(options,{title:tr('Où as-tu discuté de ce projet ?')},signalToken(signal))
       if(!source || signal.aborted) return
       const rows=await history.read(source.label,repo,null,signal)
       if(!rows.length) throw Error('Aucun historique local compatible pour ce dossier. Colle la consigne dans le cadrage.')
-      const items=rows.map((r,i)=>({label:r.name || source.label+' · '+new Date(r.at*1000).toLocaleString('fr-FR'),
-        description:r.name?new Date(r.at*1000).toLocaleString('fr-FR'):'#'+(i+1),id:r.id}))
-      const selected=await window.showQuickPick(items,{title:'Choisis le fil à prévisualiser'},signalToken(signal))
+      const items=rows.map((r,i)=>({label:r.name || source.label+' · '+new Date(r.at*1000).toLocaleString(language),
+        description:r.name?new Date(r.at*1000).toLocaleString(language):'#'+(i+1),id:r.id}))
+      const selected=await window.showQuickPick(items,{title:tr('Choisis le fil à prévisualiser')},signalToken(signal))
       if(!selected || signal.aborted) return
       const replies=await history.read(source.label,repo,selected.id,signal)
       await generate(repo,history.excerpts(replies),signal,true)
@@ -344,8 +348,8 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
     if(typeof text!=='string' || !text.trim() || text.length>4000) return
     return busy('Ton mentor réfléchit…',async (repo,signal)=>{
       const rows=chat()
-      const prompt=mentor.chatPrompt(board,state,rows,text.trim())
-      const result=await exchange('chat',{label:'Question au mentor',files:[],prompt},signal,output=>output,()=>checkBoard(repo))
+      const prompt=mentor.chatPrompt(board,state,rows,text.trim(),language)
+      const result=await exchange('chat',{label:tr('Question au mentor'),files:[],prompt},signal,output=>output,()=>checkBoard(repo))
       if(!result || signal.aborted) return
       await checkBoard(repo)
       threads().rows[threads().current]=[...rows,{role:'user',text:text.trim()},{role:'mentor',text:result.answer}].slice(-60)
@@ -387,6 +391,11 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       if(action==='copy') return clipboard.writeText(handoff.prompt)
     }
     if(job) return
+    if(action==='language' && supported(id)) {
+      await ctx.globalState.update('language',id)
+      language=id
+      return draw()
+    }
     if(action==='refresh') return refresh()
     if(action==='open') return commands.executeCommand('vscode.openFolder')
     if(!board) return
@@ -400,15 +409,15 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
     if(action==='review') return prepare()
     if(action==='jump') return jump(number,index)
     if(action==='persist') {
-      if(saveLocally && !await window.showInformationMessage('Désactiver la conservation et supprimer les revues enregistrées du projet ?', {modal:true}, 'Désactiver')) return
+      if(saveLocally && !await window.showInformationMessage(tr('Désactiver la conservation et supprimer les revues enregistrées du projet ?'), {modal:true}, tr('Désactiver'))) return
       if(saveLocally) for(const name of store.keys().filter(k=>k.startsWith('ticket.'))) await store.update(name,undefined)
       saveLocally=!saveLocally
       await store.update('saveLocally',saveLocally)
       return save()
     }
     if(action==='model'){
-      const value=await window.showInputBox({title:'Modèle Hermes pour ce projet',value:model,
-        prompt:'Vide pour le modèle configuré dans Hermes',validateInput:s=>s && !/^[a-zA-Z0-9][a-zA-Z0-9_.:/-]{0,119}$/.test(s)?'Identifiant de modèle invalide.':undefined})
+      const value=await window.showInputBox({title:tr('Modèle Hermes pour ce projet'),value:model,
+        prompt:tr('Vide pour le modèle configuré dans Hermes'),validateInput:s=>s && !/^[a-zA-Z0-9][a-zA-Z0-9_.:/-]{0,119}$/.test(s)?tr('Identifiant de modèle invalide.'):undefined})
       if(value!==undefined){ model=value; await store.update('hermesModel',model);draw() }
       return
     }
@@ -476,18 +485,19 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       w.options={enableScripts:true,localResourceRoots:[ctx.extensionUri]}
       const nonce=randomBytes(16).toString('hex')
       const asset=name=>w.asWebviewUri(Uri.joinPath(ctx.extensionUri,name))
-      w.onDidReceiveMessage(m=>receive(m).catch(e=>window.showErrorMessage(e.message)))
+      w.onDidReceiveMessage(m=>receive(m).catch(e=>window.showErrorMessage(tr(e.message))))
       v.onDidDispose(()=>{if(view===v) { view=undefined; if (preview || handoff) job?.abort() }})
-      w.html=`<!doctype html><html lang="fr"><head><meta charset="UTF-8">
+      w.html=`<!doctype html><html lang="${language}" dir="${language==='ar'?'rtl':'ltr'}"><head><meta charset="UTF-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${w.cspSource}; script-src 'nonce-${nonce}'">
         <link rel="stylesheet" href="${asset('style.css')}"></head><body>
-        <div id="app"></div><script nonce="${nonce}" src="${asset('sidebar.js')}"></script></body></html>`
+        <div id="app"></div><script nonce="${nonce}" src="${asset('i18n.js')}"></script>
+        <script nonce="${nonce}" src="${asset('sidebar.js')}"></script></body></html>`
     }}),
     {dispose:()=>job?.abort()}
   )
   if (ctx.extensionMode===vscode.ExtensionMode.Development) focus()
   if (ctx.extensionMode===vscode.ExtensionMode.Test)
     return {loaded,prepare,receive,setClipboard:mock=>{clipboard=mock},
-      inspect:()=>({state,board,preview,proposal,error,agent,chooser,handoff:handoff?.id,active:activeFile(),chat:chat()})}
+      inspect:()=>({language,state,board,preview,proposal,error,agent,chooser,handoff:handoff?.id,active:activeFile(),chat:chat()})}
 }
 module.exports={activate}

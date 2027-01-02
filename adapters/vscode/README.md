@@ -2,13 +2,13 @@
 
 **What should your function return when the list is empty?** Dalil helps you spot questions like this in your own project. Choose a small ticket, implement it and ask for feedback. Follow a finding to the line, test your fix and request another review.
 
-**Language** · The sidebar and commands are in French. You can ask your AI for explanations in another language. Results depend on the model.
+**Language** · Select **Français**, **English** or **العربية** at welcome or under **••• → Language**. French is the default. Dalil remembers your choice across projects and uses it for the sidebar and future mentor replies. Existing tickets and conversations keep their original text.
 
 **Privacy** · Dalil is free under MIT. There is no Dalil account or telemetry. Your AI provider may retain code or charge for requests. Inspect the content before sharing. Agent chat sends immediately. Reviews are static and you run the tests.
 
 ## Start with one file
 
-A French-language sidebar for VS Code Desktop 1.150+ in one trusted local folder. The VSIX includes the helper and teaching references. No separate skill installation, Dalil account or telemetry.
+A French, English and Arabic sidebar for VS Code Desktop 1.150+ in one trusted local folder. The VSIX includes the helper and teaching references. No separate skill installation, Dalil account or telemetry.
 
 **First review** · Run **Dalil : Ouvrir le panneau**. Open a small saved source file. Choose **Copier-coller → Continuer → Lancer une revue** and select **Fichier ouvert** if prompted. Check the preview before copying. You can try this in a fresh folder without Python, Git, Node.js or a local AI client.
 

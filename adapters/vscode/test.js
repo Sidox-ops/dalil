@@ -243,3 +243,69 @@ test('without a trusted Python, a fresh folder works but an existing backlog can
   fs.mkdirSync(path.join(root,'.dalil'))
   await assert.rejects(runtime.board(root),/parcours existant/)
 })
+
+test('language is profile-wide, survives activation and rejects unsupported values',async t=>{
+  const noop=()=>{}
+  const mock={
+    ExtensionMode:{Test:2,Development:1},env:{},commands:{registerCommand:noop},
+    window:{onDidChangeActiveTextEditor:noop,registerWebviewViewProvider:noop},
+    workspace:{createFileSystemWatcher:()=>({onDidChange:noop,onDidCreate:noop,onDidDelete:noop}),
+      onDidChangeTextDocument:noop,onDidChangeWorkspaceFolders:noop}
+  }
+  const memory=new Map([['language','unknown']])
+  const globalState={get:k=>memory.get(k),update:(k,v)=>memory.set(k,v)}
+  const activate=()=>require('./extension').activate({
+    extensionMode:2,workspaceState:{get:(_,fallback)=>fallback},globalState,subscriptions:[]
+  },mock)
+  t.after(()=>require('./runtime').setWorkspaceRoot(()=>undefined))
+  const api=activate()
+  assert.equal(api.inspect().language,'fr')
+  for(const id of ['ar','en','fr']){
+    await api.receive({action:'language',id})
+    assert.equal(api.inspect().language,id)
+    await api.receive({action:'language',id:'__proto__'})
+    assert.equal(activate().inspect().language,id)
+  }
+})
+
+test('mentor and copy-paste requests use the selected language across workflows',()=>{
+  for(const [lang,marker] of [['fr','en français'],['en','in English'],['ar','بالعربية الفصحى']]){
+    for(const [kind,prompt] of [
+      ['plan',planPrompt(plan,{},false,lang)],['plan',planPrompt(plan,{},true,lang)],
+      ['chat',chatPrompt(plan,{ticket:t1,reviews:[]},[],'help',lang)],
+      ['review',request(t1,[],data,lang)]
+    ]){
+      assert.ok(prompt.includes(marker))
+      const copy=manual.request(kind,prompt,lang)
+      assert.ok(copy.prompt.includes(marker))
+      if(lang!=='fr') assert.doesNotMatch(copy.prompt,/en français/)
+    }
+  }
+  const task=manual.request('review','code','ar')
+  assert.throws(()=>manual.response(task,JSON.stringify({requestId:task.id}),'ar'),/حقل إلزامي/)
+})
+
+test('sidebar renders language options, localized mentor labels and RTL without changing IDs',()=>{
+  const vm=require('node:vm')
+  const app={querySelector:()=>null,querySelectorAll:()=>[]}
+  const document={documentElement:{},querySelector:()=>app}
+  let dispatch
+  const context=vm.createContext({document,window:{addEventListener:(_,fn)=>{dispatch=fn}},
+    acquireVsCodeApi:()=>({postMessage:()=>{}})})
+  for(const file of ['i18n.js','sidebar.js']){
+    assert.ok(require('./package.json').files.includes(file))
+    vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),context)
+  }
+  const state={project:'Demo',agent:manual.name,board:{tickets:[]},reviews:[],chat:[],
+    chooser:{welcome:true,options:[{label:manual.name,description:'Toute application ou tout agent IA'}]}}
+  for(const [language,label] of [['fr','Bienvenue sur Dalil'],['ar','مرحبًا بك في دليل'],['en','Welcome to Dalil']]){
+    dispatch({data:{...state,language}})
+    assert.equal(document.documentElement.dir,language==='ar'?'rtl':'ltr')
+    assert.equal(document.documentElement.lang,language)
+    assert.ok(app.innerHTML.includes(label))
+    assert.match(app.innerHTML,/value="Copier-coller" checked/)
+    assert.equal(app.innerHTML.match(/<option /g).length,3)
+    dispatch({data:{...state,chooser:null,language}})
+    assert.match(app.innerHTML,/id="menu".*id="language"/s)
+  }
+})

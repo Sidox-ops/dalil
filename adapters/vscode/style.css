@@ -13,11 +13,11 @@ header,nav,footer,.identity,main{padding:0 var(--pad)}
 header,nav{border-bottom:1px solid var(--line);flex:none}
 header{height:44px;background:var(--surface);gap:5px;color:var(--muted);font-size:.92em}
 header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--vscode-foreground)}
-header span,h2 span{margin-left:auto;white-space:nowrap}
+header span,h2 span{margin-inline-start:auto;white-space:nowrap}
 #menu{position:relative;margin:0;border:0}
 #menu summary{justify-content:center;width:32px}
 summary::-webkit-details-marker{display:none}
-#menu section{position:absolute;right:0;top:100%;width:195px;background:var(--vscode-menu-background,var(--vscode-editor-background));color:var(--vscode-foreground);padding:4px;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px var(--vscode-widget-shadow)}
+#menu section{position:absolute;inset-inline-end:0;top:100%;width:195px;background:var(--vscode-menu-background,var(--vscode-editor-background));color:var(--vscode-foreground);padding:4px;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px var(--vscode-widget-shadow)}
 #menu button{padding-inline:8px;width:100%}
 .identity{padding-top:12px}
 .row,.meta,small,h2 span{color:var(--muted);font-size:.92em;font-weight:400}
@@ -36,12 +36,12 @@ small{display:block;margin:6px 0}
 label small{margin:1px 0 0}
 .fix{color:var(--vscode-editorWarning-foreground)}
 details{margin-top:15px;padding-top:7px;border-top:1px solid var(--line)}
-details:not(#menu) summary:after{content:'›';font-size:17px;margin-left:auto}
+details:not(#menu) summary:after{content:'›';font-size:17px;margin-inline-start:auto}
 details[open]:not(#menu)>summary:after{transform:rotate(90deg)}
 footer{border-top:1px solid var(--line);padding-block:8px 14px}
 footer button,.link{justify-content:center;width:100%;min-height:34px}
 .link{color:var(--vscode-textLink-foreground)}
-.link svg:last-child{margin-left:auto}
+.link svg:last-child{margin-inline-start:auto}
 footer .link{justify-content:start;margin-bottom:4px}
 .primary{border-radius:12px;min-height:40px;background:var(--primary);color:var(--ink);font-weight:600}
 .primary:hover{background:var(--primary);filter:brightness(.92)}
@@ -55,7 +55,7 @@ input:disabled{opacity:.75}
 .filename,pre,.source{font-family:var(--vscode-editor-font-family,monospace);font-size:.92em;overflow-wrap:anywhere}
 .filename{color:var(--accent);margin-bottom:10px}
 pre{white-space:pre-wrap;background:var(--vscode-editor-background);padding:10px}
-.source{justify-content:flex-start;text-align:left;margin-bottom:6px}
+.source{justify-content:flex-start;text-align:start;margin-bottom:6px}
 [role=status]{margin:4px 0 10px;color:var(--muted)}
 main>.primary{width:100%;justify-content:center}
 nav button{gap:4px}
@@ -68,13 +68,13 @@ progress::-webkit-progress-value{background:var(--accent)}
 .item summary{padding:9px 0}
 .item .code{font: .9em var(--vscode-editor-font-family,monospace);color:var(--accent);display:block}
 .blocked .code,.done .code,.muted{color:var(--muted)}
-.item ul{padding-left:17px}
+.item ul{padding-inline-start:17px}
 .item li{margin-bottom:5px}
 .item small{margin:3px 0}
 .item.done .code:after{content:" ✓"}
-.item.blocked .code:after{content:" · En attente"}
+
 .item.in_progress summary{font-weight:600}
-.choice{justify-content:space-between;text-align:left;width:100%;border-top:1px solid var(--line);padding-block:11px}
+.choice{justify-content:space-between;text-align:start;width:100%;border-top:1px solid var(--line);padding-block:11px}
 .choice svg,.welcome svg{color:var(--accent)}
 .welcome{margin:22px 0 16px}
 .welcome svg{width:26px;height:26px}
@@ -88,11 +88,11 @@ input:not([type=checkbox],[type=radio]),textarea{width:100%;min-width:0;display:
 button:disabled{opacity:.6;cursor:default}
 .threads{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:6px 0}
 .threads details{flex:1;margin:0;padding:0;border:0}
-.threads button{font-size:.92em;text-align:left}
+.threads button{font-size:.92em;text-align:start}
 .threads>button{color:var(--vscode-textLink-foreground)}
 .values{font:1em var(--vscode-editor-font-family,monospace);font-variant-numeric:tabular-nums}
 form label:not(:has([type=checkbox],[type=radio])){display:grid;font-weight:600;gap:5px}
-.agent{margin-left:auto;color:var(--vscode-foreground);gap:5px;white-space:nowrap;min-height:30px;font-weight:500;
+.agent{margin-inline-start:auto;color:var(--vscode-foreground);gap:5px;white-space:nowrap;min-height:30px;font-weight:500;
   background:var(--base);border:1px solid var(--line);border-radius:99px;padding-inline:9px}
 .agent svg{width:13px;height:13px}
 .agent svg:first-child{color:var(--accent)}
@@ -121,7 +121,7 @@ body.vscode-light .badge.advice{color:#744400}
 .option{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:8px 0}
 .option small{margin-top:1px}
 .option svg{color:var(--accent);width:20px;height:20px}
-.option input{margin:0 0 0 auto}
+.option input{margin:0;margin-inline-start:auto}
 .option:has(:checked){border-color:var(--primary)}
 .option:has(:disabled){background:transparent;cursor:default;color:var(--muted)}
 .option:has(:disabled) svg{color:inherit}
@@ -152,3 +152,10 @@ footer [role=alert]{max-height:12vh;overflow:auto}
   .criteria label{flex-wrap:wrap}
   .agent{white-space:normal}
 }
+
+.language{align-items:center;justify-content:space-between;flex-wrap:wrap}
+#menu .language{padding-inline:8px;border-bottom:1px solid var(--line)}
+.language select{font:inherit;padding:4px 6px;border-radius:3px;color:var(--vscode-dropdown-foreground);background:var(--vscode-dropdown-background);border:1px solid var(--vscode-dropdown-border,var(--line))}
+[dir=rtl] svg.arrow,[dir=rtl] details:not([open],#menu) summary:after{transform:scaleX(-1)}
+pre,code,.filename,.source span,.code,.values,input[name=id]{direction:ltr;unicode-bidi:isolate;text-align:left}
+.message div{unicode-bidi:plaintext}

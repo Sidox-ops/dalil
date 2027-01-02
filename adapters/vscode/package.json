@@ -1,7 +1,7 @@
 {
   "name": "dalil-mentor",
   "displayName": "Dalil – AI Mentor for Code Reviews & Tickets",
-  "description": "Learn by building your own project. Break features into tickets, review your changes and check your fixes with an AI mentor. French UI.",
+  "description": "Learn by building your own project. Break features into tickets, review your changes and check your fixes with an AI mentor. French, English and Arabic sidebar.",
   "publisher": "sidox-ops",
   "private": true,
   "repository": {
@@ -24,6 +24,7 @@
     "review.js",
     "review.schema.json",
     "sidebar.js",
+    "i18n.js",
     "style.css",
     "plan.schema.json",
     "chat.schema.json",
@@ -34,7 +35,10 @@
     "mentor.js",
     "manual.js",
     "sessions.js",
-    "core/**"
+    "core/**",
+    "package.nls.en.json",
+    "package.nls.ar.json",
+    "package.nls.json"
   ],
   "scripts": {
     "test": "node --test test.js",
@@ -71,23 +75,23 @@
     "commands": [
       {
         "command": "dalil.open",
-        "title": "Dalil : Ouvrir le panneau"
+        "title": "%dalil.open%"
       },
       {
         "command": "dalil.review",
-        "title": "Dalil : Lancer une revue"
+        "title": "%dalil.review%"
       },
       {
         "command": "dalil.ticket",
-        "title": "Dalil : Définir mon ticket"
+        "title": "%dalil.ticket%"
       },
       {
         "command": "dalil.chat",
-        "title": "Dalil : Discuter avec le mentor"
+        "title": "%dalil.chat%"
       },
       {
         "command": "dalil.import",
-        "title": "Dalil : Reprendre une conversation"
+        "title": "%dalil.import%"
       }
     ]
   },

@@ -74,7 +74,7 @@ Local discovery was tested on macOS for each host. **Full mentoring conversation
 
 ## VS Code sidebar · 0.2.5
 
-The [French-language sidebar](adapters/vscode/README.md) runs independently of the skill in VS Code Desktop 1.150+. Open one trusted local folder and try **Copier-coller** on a saved file. Git reviews require Python 3.10+ and Git 2.35+. Shared tickets require Python and POSIX filesystem support on macOS or Linux. On Windows, use standalone reviews and chat. [Native CI](https://github.com/Sidox-ops/dalil/actions/runs/53225189968) tested the helper and adapter on all three systems. The installed VS Code UI was tested on macOS only.
+The [VS Code sidebar](adapters/vscode/README.md) runs independently of the skill in VS Code Desktop 1.150+. On the main branch, choose Français, English or العربية at welcome or under **••• → Language**. Open one trusted local folder and try **Copier-coller** on a saved file. Git reviews require Python 3.10+ and Git 2.35+. Shared tickets require Python and POSIX filesystem support on macOS or Linux. On Windows, use standalone reviews and chat. [Native CI](https://github.com/Sidox-ops/dalil/actions/runs/53225189968) tested the helper and adapter on all three systems. The installed VS Code UI was tested on macOS only.
 
 Use the [verified VSIX instructions](docs/vsix.md) to install a release without Node.js. The skill ZIP does not include a VSIX. From the Dalil repository root with Node.js 22+ and npm, build and install the extension locally. Packaging may fetch the pinned VSCE tool.
 

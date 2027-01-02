@@ -1,9 +1,10 @@
+const {translate} = require('./i18n')
 const {randomBytes} = require('node:crypto')
 const name = 'Copier-coller'
 
-function request(kind, prompt) {
+function request(kind, prompt, language='fr') {
   const id = randomBytes(16).toString('hex')
-  if (kind === 'chat') return {id,kind,prompt:prompt+'\nRéponds directement en français, en texte simple.'}
+  if (kind === 'chat') return {id,kind,prompt:[prompt,translate(language,'Réponds directement en texte simple.')].join('\n')}
   if (!['review','plan'].includes(kind)) throw Error('Demande inconnue.')
   const schema = require('./'+kind+'.schema.json')
   const format = {...schema,required:['requestId', ...schema.required],
@@ -15,22 +16,22 @@ function request(kind, prompt) {
 }
 
 // Only the keywords used by the bundled plan and review schemas.
-function validate(schema, value, path='') {
-  const fail=reason=>{throw Error('JSON · '+(path || 'racine')+' — '+reason)}
+function validate(schema, value, tr, path='') {
+  const fail=reason=>{throw Error('JSON · '+(path || tr('racine'))+' — '+tr(reason))}
   switch(schema.type) {
     case 'object':
       if(!value || typeof value!=='object' || Array.isArray(value)) fail('objet attendu.')
       for(const key of schema.required) {
         const field=path ? path+'.'+key : key
-        if(!Object.hasOwn(value,key)) throw Error('JSON · '+field+' — champ obligatoire manquant.')
-        validate(schema.properties[key],value[key],field)
+        if(!Object.hasOwn(value,key)) throw Error('JSON · '+field+' — '+tr('champ obligatoire manquant.'))
+        validate(schema.properties[key],value[key],tr,field)
       }
       if(Object.keys(value).length!==schema.required.length)
-        fail('champ inattendu. Champs autorisés : '+schema.required.join(', ')+'.')
+        fail(tr('champ inattendu. Champs autorisés')+' : '+schema.required.join(', ')+'.')
       break
     case 'array':
       if(!Array.isArray(value)) fail('tableau attendu.')
-      value.forEach((item,index)=>validate(schema.items,item,path+'['+index+']'))
+      value.forEach((item,index)=>validate(schema.items,item,tr,path+'['+index+']'))
       break
     case 'integer':
       if(!Number.isSafeInteger(value)) fail('nombre entier attendu.')
@@ -39,14 +40,14 @@ function validate(schema, value, path='') {
       if(typeof value!=='boolean') fail('true ou false attendu.')
       break
     case 'string':
-      if(schema.enum && !schema.enum.includes(value)) fail('valeurs autorisées : '+schema.enum.join(', ')+'.')
+      if(schema.enum && !schema.enum.includes(value)) fail(tr('valeurs autorisées')+' : '+schema.enum.join(', ')+'.')
       if(typeof value!=='string') fail('texte attendu.')
       break
     default: fail('schéma non pris en charge.')
   }
 }
 
-function response(request, text) {
+function response(request, text, language='fr') {
   if (typeof text!=='string' || !text.trim() || text.length>100000 || text.trim()===request.prompt.trim())
     throw Error('Colle uniquement la réponse.')
   if (request.kind==='chat') {
@@ -61,7 +62,7 @@ function response(request, text) {
   if(value?.requestId!==request.id)
     throw Error('L’identifiant requestId est absent ou incorrect. Reprends la réponse à cette demande.')
   const {requestId,...payload}=value
-  validate(require('./'+request.kind+'.schema.json'),payload)
+  validate(require('./'+request.kind+'.schema.json'),payload,key=>translate(language,key))
   if(request.kind==='plan' && !payload.tickets.length)
     throw Error('JSON · tickets — au moins un ticket attendu.')
   return payload
