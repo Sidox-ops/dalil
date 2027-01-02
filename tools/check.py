@@ -89,7 +89,13 @@ def hygiene() -> None:
     for name in names:
         path = ROOT / name
         check(not path.is_symlink() and path.is_file(), f"Unexpected path {name}")
-        text = path.read_text("utf8")
+        if path.suffix == ".png":
+            data = path.read_bytes()
+            check(data.startswith(b"\x89PNG\r\n\x1a\n"), f"Invalid PNG signature in {name}")
+            # Keep scanning readable metadata without treating compressed pixels as UTF-8.
+            text = data.decode("utf8", errors="replace")
+        else:
+            text = path.read_text("utf8")
         check(not suspicious.search(text), f"Review possible sensitive data in {name}")
         if path.suffix in (".yaml", ".yml"):
             check(isinstance(yaml.safe_load(text), dict), f"Invalid YAML in {name}")
