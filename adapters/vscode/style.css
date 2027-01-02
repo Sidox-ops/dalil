@@ -159,3 +159,7 @@ footer [role=alert]{max-height:12vh;overflow:auto}
 [dir=rtl] svg.arrow,[dir=rtl] details:not([open],#menu) summary:after{transform:scaleX(-1)}
 pre,code,.filename,.source span,.code,.values,input[name=id]{direction:ltr;unicode-bidi:isolate;text-align:left}
 .message div{unicode-bidi:plaintext}
+
+button.model{color:var(--vscode-descriptionForeground);font-size:.92em;justify-content:space-between;text-align:start;gap:4px}
+button.model bdi{color:var(--vscode-foreground);font-family:var(--vscode-editor-font-family,monospace)}
+button.model svg{width:13px;height:13px}

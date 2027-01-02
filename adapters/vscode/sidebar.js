@@ -24,11 +24,18 @@ function languagePicker() {
 }
 let state, editingDraft, tab='ticket'
 const post = (action,index) => api.postMessage({action,index})
+function modelName(id) {
+  return id ? `<bdi dir="ltr">${esc(id)}</bdi>` : tr('Choix du client')
+}
+function modelButton(once=false) {
+  const label=tr(once?'Modèle pour cette demande':'Modèle')
+  return btn('model',`<span>${label} · ${modelName(state.model)}</span>${icon('down')}`,'','model')
+}
 function report(r) {
   const important=r.findings.filter(f=>f.blocking!==false).length
   const suggestions=r.findings.length-important
   const count=r.checks.filter(c=>c==='ok').length
-  return `<div class="meta">${esc(displayName(r.agent || 'Codex'))} · ${esc(r.label)} · ${new Date(r.at).toLocaleString(state.language,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+  return `<div class="meta">${esc(displayName(r.agent || 'Codex'))}${r.model?' · '+modelName(r.model):''} · ${esc(r.label)} · ${new Date(r.at).toLocaleString(state.language,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
     <div class="panel recap">
       ${r.checks.length?`<strong>${tr('Critères vérifiés')} · ${count}/${r.checks.length}</strong>`:''}
       <p>${esc(r.summary)}</p>
@@ -114,6 +121,7 @@ function previewBody(p) {
   return `<h2>${esc(p.label)}</h2>
     ${p.files.map(name=>`<div class="filename">${esc(name)}</div>`).join('')}
     ${p.excluded?`<small>${tr('Revue partielle')} · ${p.excluded} ${tr('éléments exclus ou tronqués.')}</small>`:''}
+    <small>${tr('Taille de la demande')} · ${Array.from(p.prompt).length.toLocaleString(state.language)} ${tr('caractères')}</small>
     <p>${state.manualMode?tr('Vérifie ce qui sera copié dans ton presse-papiers. Tu choisis où envoyer la demande. Retire les données sensibles avant tout partage.'):tr('Vérifie le contenu avant envoi à')+' '+esc(displayName(state.agent))+'. '+tr('Le fournisseur peut le conserver et décompter du quota.')}</p>
     ${p.patches?`<details open><summary>${tr('Code à examiner')}</summary>
       ${Object.entries(p.patches).map(([name,text])=>`<div class="filename">${esc(name)}</div><pre>${esc(text)}</pre>`).join('')}</details>`:''}
@@ -158,7 +166,7 @@ function planForm() {
 function chatBody() {
   const hint=state.ticket?tr('Donne-moi un premier indice pour ce ticket.'):tr('Aide-moi à cadrer mon projet. Pose-moi une question à la fois.')
   const rows=state.chat.map(m=>`<section class="message ${m.role}">
-    <strong>${m.role==='user'?tr('Toi'):esc(displayName(state.agent))}</strong>
+    <strong>${m.role==='user'?tr('Toi'):esc(displayName(state.agent))}${m.model?' · '+modelName(m.model):''}</strong>
     <div>${esc(m.text).replace(/`([^`\n]+)`/g,`<code>$1</code>`).replace(/\*\*([^*\n]+)\*\*/g,`<b>$1</b>`)}</div>
     </section>`).join('')
   return `<div class="threads"><details><summary>${icon('history')} ${tr('Mes fils')} · ${state.threads?.length || 1}</summary>
@@ -204,7 +212,7 @@ function menu() {
     <details id="menu"><summary aria-label="${tr('Options')}">•••</summary><section>
       ${languagePicker()}
       ${btn('refresh',tr('Actualiser le parcours'))}${state.board.standalone?'':btn('manual',tr('Créer un ticket'))+btn('import',tr('Importer un fil'))}
-      ${state.agent==='Hermes'?btn('model',tr('Modèle ·')+' '+esc(state.model||tr('par défaut'))):''}
+      ${state.manualMode?'':modelButton()}
       ${state.board.standalone?'':btn('persist',state.saveLocally?tr('✓ Historique local activé'):tr('Conserver mes revues ici'))}
       ${state.board.standalone?'':`<small>${tr('Sur cet ordinateur, par ticket · 20 revues maximum')}</small>`}
     </section></details></header>`
@@ -278,6 +286,8 @@ function render() {
     else footer=primary('review',icon('review')+(reviews.length && t?tr('Faire revoir ma correction'):tr('Lancer une revue')))
   }
   if(busy && !preview && !state.handoff) footer=`<div role="status">${esc(status)}</div>`+btn('cancel',tr('Annuler'))
+  if(!state.manualMode && (preview || (!busy && !choosing && !proposal && !state.archived && !state.handoff)))
+    footer=modelButton(!!preview)+footer
   app.innerHTML=((choosing || state.handoff || proposal || state.archived || preview)?`<header>`+icon('folder')+`<b>`+esc(project)+`</b><span>`+esc(choosing?'Dalil':displayName(state.agent))+`</span></header>`:menu())+intro+nav+`<main>`+body+`</main><footer>`+
     (error?`<p class="fix" role="alert">${esc(error)}</p>`:'')+footer+`</footer>`
   const main=app.querySelector('main')
@@ -295,7 +305,7 @@ function render() {
     if(input?.focus){input.focus({preventScroll:true});if(caret!=null) input.setSelectionRange?.(caret,caret)}
   }
   if(screen==='chat' && (!same || state.tab==='chat' || busy)) main.scrollTop=main.scrollHeight
-  if(busy && !state.handoff) app.querySelectorAll('button:not([data-action=send]):not([data-action=cancel]),textarea,input').forEach(el=>el.disabled=true)
+  if(busy && !state.handoff) app.querySelectorAll('button:not([data-action=send]):not([data-action=model]):not([data-action=cancel]),textarea,input').forEach(el=>el.disabled=true)
 }
 window.addEventListener('message',({data})=>{
   stash()

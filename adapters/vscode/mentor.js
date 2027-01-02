@@ -1,3 +1,4 @@
+const models = require('./models')
 const {responseLanguage,translate} = require('./i18n')
 const fs = require('node:fs')
 const os = require('node:os')
@@ -56,23 +57,24 @@ function parse(raw) {
 }
 async function ask(agent,kind,prompt,signal,model) {
   if(!Object.hasOwn(clients,agent) || !['chat','plan','review'].includes(kind)) throw Error('Mentor ou opération inconnue.')
+  const flags=models.flags(model)
   const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'dalil-mentor-'))
   const schema=path.join(__dirname,kind+'.schema.json')
   const format=fs.readFileSync(schema,'utf8')
   try {
     let output
     if(agent==='Codex') {
-      output=parse(await run('codex',['exec','--ephemeral','--ignore-user-config','--skip-git-repo-check',
+      output=parse(await run('codex',['exec',...flags,'--ephemeral','--ignore-user-config','--skip-git-repo-check',
         '--sandbox','read-only','--disable','shell_tool','--no-subagents','--no-read-memories',
         '--web-search','disabled','--output-schema',schema,'-'],{cwd,signal,input:prompt}))
     } else if(agent==='Claude Code') {
-      const result=parse(await run('claude',['-p','--tools','','--disable-slash-commands','--strict-mcp-config',
+      const result=parse(await run('claude',['-p',...flags,'--tools','','--disable-slash-commands','--strict-mcp-config',
         '--setting-sources','','--no-session-persistence','--output-format','json','--json-schema',format],
         {cwd,signal,input:prompt}))
       if(result.is_error) throw Error('Claude n’a pas pu répondre. Vérifie ton compte.')
       output=result.structured_output || parse(result.result || '')
     } else {
-      const raw=await run('hermes',['chat','--query-file','-','--oneshot','--quiet','--ignore-rules','-t','none',...(model?['-m',model]:[])],
+      const raw=await run('hermes',['chat','--query-file','-','--oneshot','--quiet','--ignore-rules','-t','none',...flags],
         {cwd,signal,input:prompt+'\nRéponds uniquement en JSON valide, sans Markdown, selon ce schéma : '+format})
       output=parse(raw.replace(/^Warning: Unknown toolsets: none\s*/,'').replace(/\s*session_id: [^\n]+\s*$/,''))
     }

@@ -309,3 +309,90 @@ test('sidebar renders language options, localized mentor labels and RTL without 
     assert.match(app.innerHTML,/id="menu".*id="language"/s)
   }
 })
+
+test('model preferences are isolated and only visible, safe cached IDs are suggested',async t=>{
+  const models=require('./models')
+  const home=sample(t)
+  const prefs=new Map([['hermesModel','provider/model:small'],['codexModel','--bad']])
+  assert.equal(models.selected(prefs,'Hermes'),'provider/model:small')
+  assert.equal(models.selected(prefs,'Codex'),'')
+  assert.equal(models.selected(prefs,manual.name),'')
+  assert.throws(()=>models.flags('--bad'))
+  assert.deepEqual(await models.suggestions('Codex',home),[])
+  fs.writeFileSync(path.join(home,'models_cache.json'),JSON.stringify({models:[
+    {visibility:'list',slug:'small'},{visibility:'hide',slug:'hidden'},{visibility:'list',slug:'--bad'}
+  ]}))
+  assert.deepEqual(await models.suggestions('Codex',home),['small'])
+  const custom={showQuickPick:async rows=>rows.at(-1),showInputBox:async()=>'provider/mini'}
+  assert.equal(await models.pick(custom,'Hermes','',false,s=>s),'provider/mini')
+  assert.equal(await models.pick({showQuickPick:async()=>undefined},'Hermes','large',true,s=>s),undefined)
+})
+
+test('all three clients receive an explicit model only when selected',async t=>{
+  const runtime=require('./runtime')
+  const file=require.resolve('./mentor')
+  const original=require.cache[file]
+  t.after(()=>{require.cache[file]=original})
+  let args
+  t.mock.method(runtime,'run',async(name,argv)=>{
+    args=argv
+    const reply={answer:'OK'}
+    return JSON.stringify(name==='claude'?{structured_output:reply}:reply)
+  })
+  delete require.cache[file]
+  const {ask}=require('./mentor')
+  for(const agent of ['Codex','Claude Code','Hermes']){
+    await ask(agent,'chat','hello',undefined,'small')
+    assert.deepEqual(args.slice(args.indexOf('--model'),args.indexOf('--model')+2),['--model','small'])
+    await ask(agent,'chat','hello',undefined,'')
+    assert.ok(!args.includes('--model'))
+  }
+})
+
+test('a preview override applies only to that review and is retained in history',async t=>{
+  const root=sample(t)
+  const folder={uri:{scheme:'file',fsPath:root},name:'Sample'}
+  const file=path.join(root,'example.js')
+  fs.writeFileSync(file,'const n=1')
+  const doc={uri:{scheme:'file',fsPath:file},getText:()=>fs.readFileSync(file,'utf8')}
+  const noop=()=>{}
+  const memory=new Map([['agent','Codex']])
+  const store={get:(k,d)=>memory.get(k)??d,update:(k,v)=>memory.set(k,v)}
+  const mock={
+    ExtensionMode:{Test:2,Development:1},env:{},commands:{registerCommand:noop},
+    window:{activeTextEditor:{document:doc},onDidChangeActiveTextEditor:noop,registerWebviewViewProvider:noop,
+      showQuickPick:async options=>options.at(-1),showInputBox:async()=>choice},
+    workspace:{workspaceFolders:[folder],getWorkspaceFolder:()=>folder,asRelativePath:()=>path.basename(file),
+      createFileSystemWatcher:()=>({onDidChange:noop,onDidCreate:noop,onDidDelete:noop}),
+      onDidChangeTextDocument:noop,onDidChangeWorkspaceFolders:noop}
+  }
+  let choice='large'
+  const sent=[]
+  t.mock.method(require('./mentor'),'ask',async(agent,kind,prompt,signal,model)=>{
+    sent.push([kind,model])
+    return kind==='chat'?{answer:'OK'}:{summary:'OK',checks:[],findings:[]}
+  })
+  t.mock.method(require('./models'),'pick',async()=>choice)
+  const api=require('./extension').activate({extensionMode:2,workspaceState:store,subscriptions:[]},mock,
+    async()=>({revision:'1',tickets:[],blocked:{}}))
+  t.after(()=>require('./runtime').setWorkspaceRoot(()=>undefined))
+  await api.receive({action:'ready'})
+  await api.receive({action:'model'})
+  assert.equal(memory.get('codexModel'),'large')
+  const pending=api.prepare('file')
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.ok(api.inspect().preview)
+  choice='small'
+  await api.receive({action:'model'})
+  assert.equal(api.inspect().model,'small')
+  assert.deepEqual(sent,[])
+  await api.receive({action:'send'})
+  await pending
+  assert.equal(api.inspect().state.reviews[0].model,'small')
+  assert.equal(api.inspect().model,'large')
+  await api.receive({action:'chat',text:'Hi'})
+  assert.deepEqual(sent,[['review','small'],['chat','large']])
+  choice=''
+  await api.receive({action:'model'})
+  assert.equal(api.inspect().model,'')
+})

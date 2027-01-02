@@ -21,6 +21,7 @@
     "compass.svg",
     "extension.js",
     "model.js",
+    "models.js",
     "review.js",
     "review.schema.json",
     "sidebar.js",

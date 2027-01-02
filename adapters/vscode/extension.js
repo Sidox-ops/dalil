@@ -1,3 +1,4 @@
+const models = require('./models')
 const fs = require('node:fs')
 const path = require('node:path')
 const {randomBytes} = require('node:crypto')
@@ -26,7 +27,16 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
   if(agent==='Claude') agent='Claude Code'
   let chooser, handoff
   const manualMode=()=>agent===manual.name
-  let model=store.get("hermesModel","")
+  const projectModel=()=>models.selected(store,agent)
+  async function pickModel() {
+    if(manualMode() || !board || (job && !preview)) return
+    const client=agent, request=preview
+    const id=await models.pick(window,client,request?job.model:projectModel(),!!request,tr)
+    if(id===undefined || agent!==client || preview!==request || job?.signal.aborted) return
+    if(request) job.model=id
+    else if(!job) await store.update(models.keys[client],id || undefined)
+    draw()
+  }
   let board, archived, changedSinceReview=false
   let state = {ticket:null,checks:[],reviews:[]}
   const root = () => workspace.workspaceFolders?.length === 1 &&
@@ -47,6 +57,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
     return conversations.get(id)
   }
   const chat=()=>threads().rows[threads().current]
+  const recentChat=()=>chat().slice(-8).map(({role,text})=>({role,text}))
   function switchChat(action,index) {
     const data=threads()
     if(action==='newChat' && chat().length) {
@@ -67,7 +78,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
     if (!view) return
     const navigation=tab
     tab=undefined
-    return view.webview.postMessage({...state,language,busy:!!job,status:tr(status),error:tr(error),preview,proposal,changedSinceReview,finish:!!lastRead && canFinish(state.ticket,state.reviews[0]),board,agent,model,chat:chat(),current:threads().current,threads:threads().rows.map(r=>r[0]?.text.slice(0,55) || tr('Nouveau fil')),
+    return view.webview.postMessage({...state,language,busy:!!job,status:tr(status),error:tr(error),preview,proposal,changedSinceReview,finish:!!lastRead && canFinish(state.ticket,state.reviews[0]),board,agent,model:job?.model ?? projectModel(),chat:chat(),current:threads().current,threads:threads().rows.map(r=>r[0]?.text.slice(0,55) || tr('Nouveau fil')),
       tab:navigation,archived,saveLocally,legacy:!!store.get('personal') && !board?.project,
       chooser,manualMode:manualMode(),
       handoff:handoff && {id:handoff.id,kind:handoff.kind,label:handoff.label},
@@ -116,6 +127,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
     chooser=undefined
     loading=null
     const controller=job=new AbortController()
+    controller.model=projectModel()
     const repo=root().uri.fsPath
     status=label
     error=''
@@ -161,7 +173,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
     if(verify) await verify()
     if(signal.aborted) return
     if(!request) {
-      const output=await mentor.ask(agent,kind,data.prompt,signal,model)
+      const output=await mentor.ask(agent,kind,data.prompt,signal,job.model)
       if(verify) await verify()
       if(!signal.aborted) return validate(output)
       return
@@ -298,7 +310,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       if(!result || signal.aborted) return
       lastRead=verify
       changedSinceReview=false
-      state.reviews.unshift({...result,label,agent,partial:data.partial,at:Date.now(),number:(state.reviews[0]?.number || 0)+1})
+      state.reviews.unshift({...result,label,agent,model:job.model,partial:data.partial,at:Date.now(),number:(state.reviews[0]?.number || 0)+1})
       state.reviews.length=Math.min(20,state.reviews.length)
       await save()
       tab='reviews'
@@ -323,7 +335,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
   function plan(m) {
     return busy('Préparation du cadrage…',async (repo,signal)=>{
       const brief={name:root().name,goal:m.goal?.trim().slice(0,2000),stack:m.stack?.slice(0,200),learning:m.learning?.slice(0,300)}
-      if(m.chat) brief.discussion=chat().slice(-8)
+      if(m.chat) brief.discussion=recentChat()
       if(!brief.goal && !brief.discussion?.length) throw Error('Décris ton objectif pour continuer.')
       await generate(repo,brief,signal)
     })
@@ -348,11 +360,11 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
     if(typeof text!=='string' || !text.trim() || text.length>4000) return
     return busy('Ton mentor réfléchit…',async (repo,signal)=>{
       const rows=chat()
-      const prompt=mentor.chatPrompt(board,state,rows,text.trim(),language)
+      const prompt=mentor.chatPrompt(board,state,recentChat(),text.trim(),language)
       const result=await exchange('chat',{label:tr('Question au mentor'),files:[],prompt},signal,output=>output,()=>checkBoard(repo))
       if(!result || signal.aborted) return
       await checkBoard(repo)
-      threads().rows[threads().current]=[...rows,{role:'user',text:text.trim()},{role:'mentor',text:result.answer}].slice(-60)
+      threads().rows[threads().current]=[...rows,{role:'user',text:text.trim()},{role:'mentor',text:result.answer,model:job.model}].slice(-60)
       tab='chat'
     })
   }
@@ -384,6 +396,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       ready()
       return draw()
     }
+    if(action==='model') return pickModel()
     if(action==='cancel') return job?.abort()
     if(action==='send' && preview) return job?.confirm(true)
     if(handoff && id===handoff.id) {
@@ -415,12 +428,6 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
       await store.update('saveLocally',saveLocally)
       return save()
     }
-    if(action==='model'){
-      const value=await window.showInputBox({title:tr('Modèle Hermes pour ce projet'),value:model,
-        prompt:tr('Vide pour le modèle configuré dans Hermes'),validateInput:s=>s && !/^[a-zA-Z0-9][a-zA-Z0-9_.:/-]{0,119}$/.test(s)?tr('Identifiant de modèle invalide.'):undefined})
-      if(value!==undefined){ model=value; await store.update('hermesModel',model);draw() }
-      return
-    }
     if(action==='agent') return choose(chooser?.welcome)
     if(action==='dismiss'){chooser=undefined;return draw()}
     if(action==='selectAgent' && chooser) {
@@ -431,7 +438,7 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
         await store.update('agent',agent)
         error=selected.notice || ''
         draw()
-        if(agent==='Hermes' && !model && !error) await receive({action:'model'})
+        if(agent==='Hermes' && !projectModel() && !error) await receive({action:'model'})
       }
       return
     }
@@ -498,6 +505,6 @@ function activate(ctx, vscode=require('vscode'), backlog=runtime.board) {
   if (ctx.extensionMode===vscode.ExtensionMode.Development) focus()
   if (ctx.extensionMode===vscode.ExtensionMode.Test)
     return {loaded,prepare,receive,setClipboard:mock=>{clipboard=mock},
-      inspect:()=>({language,state,board,preview,proposal,error,agent,chooser,handoff:handoff?.id,active:activeFile(),chat:chat()})}
+      inspect:()=>({model:job?.model ?? projectModel(),language,state,board,preview,proposal,error,agent,chooser,handoff:handoff?.id,active:activeFile(),chat:chat()})}
 }
 module.exports={activate}

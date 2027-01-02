@@ -38,10 +38,16 @@ The published skill ZIP does not include the extension. [Build the VSIX from sou
 | --- | --- |
 | Codex | Agent connection through the bundled macOS ChatGPT Codex executable or a local `codex` CLI. Dalil checks login status. |
 | Claude Code | Agent connection through the separately authenticated `claude` CLI. Dalil checks its login status. |
-| Hermes | Agent connection through `hermes`. Detection checks the executable only. Override the workspace model under **••• → Modèle**. |
+| Hermes | Agent connection through `hermes`. Detection checks the executable only. |
 | Copier-coller | Manual exchange with any AI app or agent. No local AI client or specific subscription required. |
 
-Agent requests may consume quota or incur charges. Check your provider and model settings. Plans and reviews have a preview. **Agent chat sends immediately** when you submit a message.
+### Choose a model before sending
+
+Use **Model** above the send button or in **•••**. Dalil remembers a separate choice for each project and mentor. Pick a cached Codex model, a Claude Code alias, or enter an exact model ID supported by your client. Availability depends on your account. For copy and paste, choose the model in the receiving app.
+
+For a small fix, select the changed file or Git diff and use **Model for this request** in the preview to try a smaller model once. The project setting stays unchanged. The character count measures the visible prompt. Token usage and charges depend on the provider, additional context and response length. **Agent chat sends immediately** using the project setting.
+
+**Client decides** omits the model flag. Codex runs with `--ignore-user-config`, so its default may differ from your usual setting. Reviews and chat show the explicit model ID or alias requested. The provider may resolve an alias or route a request differently.
 
 ![Example using fictional data. The selector offers three agent connections and copy-paste. The review identifies an empty-list bug and suggests a test.](https://raw.githubusercontent.com/Sidox-ops/dalil/main/adapters/vscode/example.png)
 
