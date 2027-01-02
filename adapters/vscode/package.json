@@ -1,21 +1,21 @@
 {
   "name": "dalil-mentor",
-  "displayName": "Dalil",
-  "description": "Parcours, tickets et revues guidées avec Codex, Claude Code, Hermes ou par copier-coller avec l’IA de ton choix.",
+  "displayName": "Dalil – AI Mentor for Code Reviews & Tickets",
+  "description": "Learn by building your own project. Break features into tickets, review your changes and check your fixes with an AI mentor. French UI.",
   "publisher": "sidox-ops",
   "private": true,
-  "preview": true,
   "repository": {
     "type": "git",
     "url": "https://github.com/Sidox-ops/dalil.git",
     "directory": "adapters/vscode"
   },
   "categories": [
-    "Other"
+    "Education"
   ],
   "files": [
     "LICENSE",
     "README.md",
+    "icon.png",
     "example.png",
     "exchange.png",
     "compass.svg",
@@ -95,5 +95,28 @@
     "untrustedWorkspaces": {
       "supported": false
     }
+  },
+  "keywords": [
+    "code review",
+    "AI mentor",
+    "learn to code",
+    "tickets",
+    "feedback",
+    "Git",
+    "Codex",
+    "Claude Code",
+    "Hermes",
+    "revue de code",
+    "mentorat",
+    "français"
+  ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#0b2035",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/Sidox-ops/dalil#readme",
+  "bugs": {
+    "url": "https://github.com/Sidox-ops/dalil/issues"
   }
 }

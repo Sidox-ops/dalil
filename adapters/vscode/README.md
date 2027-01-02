@@ -1,10 +1,18 @@
-# Dalil for VS Code · 0.2.4 preview
+# Dalil · AI mentor for code reviews and tickets
+
+**What should your function return when the list is empty?** Dalil helps you spot questions like this in your own project. Choose a small ticket, implement it and ask for feedback. Follow a finding to the line, test your fix and request another review.
+
+**Language** · The sidebar and commands are in French. You can ask your AI for explanations in another language. Results depend on the model.
+
+**Privacy** · Dalil is free under MIT. There is no Dalil account or telemetry. Your AI provider may retain code or charge for requests. Inspect the content before sharing. Agent chat sends immediately. Reviews are static and you run the tests.
+
+## Start with one file
 
 A French-language sidebar for VS Code Desktop 1.150+ in one trusted local folder. The VSIX includes the helper and teaching references. No separate skill installation, Dalil account or telemetry.
 
-**First review** · Open a small saved source file. Choose **Copier-coller → Continuer → Lancer une revue** and select **Fichier ouvert** if prompted. Check the preview before copying. You can try this in a fresh folder without Python, Git, Node.js or a local AI client.
+**First review** · Run **Dalil : Ouvrir le panneau**. Open a small saved source file. Choose **Copier-coller → Continuer → Lancer une revue** and select **Fichier ouvert** if prompted. Check the preview before copying. You can try this in a fresh folder without Python, Git, Node.js or a local AI client.
 
-[Share beta feedback](https://github.com/Sidox-ops/dalil/issues/new?template=beta-feedback.yml) after setup or your first review. The form is public. Leave out code, prompts, logs and personal information.
+[Share first-review feedback](https://github.com/Sidox-ops/dalil/issues/new?template=beta-feedback.yml) after setup or your first review. The form is public. Leave out code, prompts, logs and personal information.
 
 | Feature | Requirements |
 | --- | --- |
@@ -24,7 +32,7 @@ For a verified build, open a successful [CI run](https://github.com/Sidox-ops/da
 
 Install the verified file through **Extensions: Install from VSIX…**. No npm or Node.js installation is needed for this route.
 
-Build the VSIX [from source](#build-and-test) or select a trusted `dalil-mentor-0.2.4.vsix` with **Extensions: Install from VSIX…**. Open one trusted local folder. Run **Dalil : Ouvrir le panneau** and use the header selector.
+The published skill ZIP does not include the extension. [Build the VSIX from source](#build-and-test) or select a trusted `dalil-mentor-0.2.4.vsix` with **Extensions: Install from VSIX…**. Open one trusted local folder. Run **Dalil : Ouvrir le panneau** and use the header selector.
 
 | Option | How it works |
 | --- | --- |
@@ -65,18 +73,27 @@ A changed ticket or backlog invalidates the pending request. If the reviewed cod
 
 ## Build and test
 
-From the repository root with Node.js 22+ and npm, run the following. VSIX packaging can download the pinned VS Code packaging tool via npx.
+For a new checkout, run `git clone https://github.com/Sidox-ops/dalil.git` and then `cd dalil`. From the repository root with Node.js 22+ and npm, run the following. VSIX packaging can download the pinned VS Code packaging tool via npx.
 
 ```sh
-npm --prefix adapters/vscode test
-python3 -B adapters/vscode/history_test.py
-python3 -B -m unittest discover -s tests -p test_backlog.py
 npm --prefix adapters/vscode run package
 python3 -B tools/verify_vsix.py
 code --install-extension dist/dalil-mentor-0.2.4.vsix
 ```
 
-[VS Code installation guide](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix). To launch a development window or check local previews, manual replies, stale code and cancellation with no model request, use the following on macOS.
+If the `code` command is unavailable, choose [Extensions: Install from VSIX…](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix) and select the file in `dist/`.
+
+Maintainers need Python 3.10+ for archive verification. On Windows use `py -3` in place of `python3`. For an approved GitHub Release, download the artifact from the reviewed commit, verify the checksum, and attach the unchanged VSIX and its .sha256 file to the release draft. Check both filenames and the extension version before manual publication. CI has read-only repository permissions.
+
+### Contributor tests
+
+```sh
+npm --prefix adapters/vscode test
+python3 -B adapters/vscode/history_test.py
+python3 -B -m unittest discover -s tests -p test_backlog.py
+```
+
+To launch a development window or check local previews, manual replies, stale code and cancellation with no model request, use the following on macOS.
 
 ```sh
 code --new-window --extensionDevelopmentPath="$PWD/adapters/vscode"

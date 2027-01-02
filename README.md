@@ -2,9 +2,28 @@
 
 ![Dalil · دليل — a Git branch leads to a compass](docs/images/dalil.svg)
 
-**Learn software engineering by building your own project.** Dalil is a mentoring [Agent Skill](https://agentskills.io/specification) for Codex, Claude Code and Hermes Agent. Ask it to help you choose a first feature, explain a design decision or review a change in your language.
+**Build your project. Learn to review your own code.** Dalil is a free, open-source AI mentor. Turn a feature into small tickets, write the code yourself and get feedback tied to a line in your diff. Fix it and ask for another review.
 
-[Quickstart](docs/quickstart.md) · [Install](#install-a-local-skill) · [Sample review](#a-review-in-practice) · [Privacy](#boundaries-and-privacy)
+[![CI](https://github.com/Sidox-ops/dalil/actions/workflows/ci.yml/badge.svg)](https://github.com/Sidox-ops/dalil/actions/workflows/ci.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-52dec9)](LICENSE)
+[![VS Code Desktop](https://img.shields.io/badge/VS_Code-1.150%2B-007ACC)](adapters/vscode/README.md)
+<!-- Activate after Marketplace verification
+[![Install in VS Code](https://img.shields.io/badge/Install_in_VS_Code-Dalil-007ACC?style=for-the-badge)](https://marketplace.visualstudio.com/items?itemName=sidox-ops.dalil-mentor)
+-->
+
+**[Get Dalil for VS Code](adapters/vscode/README.md)** · [Try a commit review with the standalone skill](docs/quickstart.md)
+
+French sidebar · No Dalil account or telemetry · Your chosen AI provider may process code and charge for usage.
+
+## Choose one way to start
+
+| Your goal | Start here |
+| --- | --- |
+| Review a commit with Codex, Claude Code or Hermes | [Quickstart with the published skill ZIP](docs/quickstart.md) · 0.1.0-beta.1 · No Node.js required |
+| Share project tickets with your agent on macOS or Linux | [Install the skill from main](#install-a-local-skill) · 0.2.0-beta.1 |
+| Use the French VS Code sidebar, including copy-paste with any AI app | [Install the extension](adapters/vscode/README.md) · 0.2.4 · Includes its own helper |
+
+[Sample review](#a-review-in-practice) · [Privacy](#boundaries-and-privacy)
 
 ## How Dalil works
 
@@ -12,33 +31,20 @@
 
 Ask about a change in your project. A small Python helper reads Git. Your agent uses that evidence to explain what it sees and suggest a next step. You write the code, run your tests and decide what to ship.
 
-The same skill folder works across all three agents. With permission, Dalil can share a [project backlog](dalil/references/backlog.md) through two JSON files in `.dalil/`. Private learning summaries stay outside the project. Dalil has no hosted service, account or telemetry.
-
-## VS Code sidebar · 0.2.4 preview
-
-The [French-language sidebar](adapters/vscode/README.md) runs independently of the skill in VS Code Desktop 1.150+. Open one trusted local folder and try **Copier-coller** on a saved file. Git reviews require Python 3.10+ and Git 2.35+. Shared tickets require Python and POSIX filesystem support on macOS or Linux. Windows supports standalone use by design and still needs native validation.
-
-From a trusted checkout with Node.js 22+ and npm, build and install the extension locally. Packaging may fetch the pinned VSCE tool.
-
-```sh
-npm --prefix adapters/vscode run package
-code --install-extension dist/dalil-mentor-0.2.4.vsix
-```
-
-Run **Dalil : Ouvrir le panneau** and choose a mode in the header.
-
-- **Codex**, **Claude Code** and **Hermes** each use their own configured local client. Review and plan requests have a preview. Sending a chat message immediately shares its context with the selected client.
-- **Copier-coller** works with any AI app or agent, without a local AI client. Preview the full request, click **Copier la demande**, choose where to send it and paste the answer back into Dalil. Use plain text for questions and JSON with the original `requestId` for reviews and ticket proposals.
-
-Dalil never reads your clipboard. Clipboard history, device sync and AI providers may retain copied content. Check requests for secrets. Accepted plans write shared files under `.dalil/`. See [commands and privacy limits](adapters/vscode/README.md) before sharing code.
-
-![Example with fictional data showing the four mentor options and a manual review of a reading list](adapters/vscode/example.png)
+The same skill folder works across all three agents. With permission, the skill from main can share a [project backlog](dalil/references/backlog.md) through two JSON files in `.dalil/`. Private learning summaries stay outside the project. Dalil has no hosted service, account or telemetry.
 
 ## Install a local skill
 
-The [published ZIP](docs/quickstart.md) contains skill 0.1.0-beta.1 for commit reviews. Use the 0.2.0-beta.1 checkout below for shared tickets. The VS Code extension is separate.
+Use this path for shared tickets. If you already installed the ZIP, [back it up before switching](adapters/README.md#upgrade-or-remove).
 
-Choose **one** command and run it from the root of a trusted Dalil checkout. The installer requires Node.js 22+ and Python 3.10+ and runs a doctor check automatically. Local reviews require trusted Python 3.10+ and Git 2.35+. No runtime packages are needed.
+With Git 2.35+, Node.js 22+ and Python 3.10+, open a trusted checkout of Dalil. Skip this step if you are already in the repository root.
+
+```sh
+git clone https://github.com/Sidox-ops/dalil.git
+cd dalil
+```
+
+Run **one** command for your agent. The installer checks the setup automatically.
 
 **Codex**
 
@@ -60,31 +66,33 @@ node bin/dalil.cjs install hermes
 
 Open a **fresh agent session** in your project. For a first review, try `$dalil Review my last commit.` in Codex or `/dalil Review my last commit.` in Claude Code or Hermes Agent.
 
-Follow the [quickstart](docs/quickstart.md) for a guided exercise or see the [installation guide](adapters/README.md) for npm packaging and custom profiles.
-
-### Alternative installation from a ZIP
-
-Download the versioned skill ZIP and `SHA256SUMS` from the [release page](https://github.com/Sidox-ops/dalil/releases) when available, or use the `dalil/` folder in a trusted checkout. Extract outside the project. Copy that entire folder to **one** personal location below, preserving its name. Protect or back up an existing installation first.
-
-| Local host | Place the manifest here | Try this in a fresh session |
-| --- | --- | --- |
-| OpenAI Codex | `~/.agents/skills/dalil/SKILL.md` | `$dalil Help me plan a first feature.` |
-| Claude Code | `~/.claude/skills/dalil/SKILL.md` | `/dalil Review my staged and unstaged changes.` |
-| Hermes Agent | `~/.hermes/skills/dalil/SKILL.md` in the default profile | `/dalil Explain my last commit.` |
+Continue with [your first review](docs/quickstart.md#2-ask-for-feedback). See the [installation guide](adapters/README.md) for custom profiles and removal.
 
 Local discovery was tested on macOS for each host. **Full mentoring conversations remain unverified.** See [installation and verification](adapters/README.md) for profile overrides, Windows, checksums and removal, and [test evidence](evals/REPORT.md) for versions and limitations.
 
-### Check a manual installation
+## VS Code sidebar · 0.2.4
 
-From the directory containing the extracted folder, run the following check. On Windows replace `python3` with `py -3` using an appropriate interpreter.
+The [French-language sidebar](adapters/vscode/README.md) runs independently of the skill in VS Code Desktop 1.150+. Open one trusted local folder and try **Copier-coller** on a saved file. Git reviews require Python 3.10+ and Git 2.35+. Shared tickets require Python and POSIX filesystem support on macOS or Linux. Windows supports standalone use by design and still needs native validation.
+
+Use the [verified VSIX instructions](docs/vsix.md) to install a release without Node.js. The skill ZIP does not include a VSIX. From the Dalil repository root with Node.js 22+ and npm, build and install the extension locally. Packaging may fetch the pinned VSCE tool.
 
 ```sh
-python3 -I -B dalil/scripts/dalil.py doctor
+npm --prefix adapters/vscode run package
+code --install-extension dist/dalil-mentor-0.2.4.vsix
 ```
+
+Run **Dalil : Ouvrir le panneau** and choose a mode in the header.
+
+- **Codex**, **Claude Code** and **Hermes** each use their own configured local client. Review and plan requests have a preview. Sending a chat message immediately shares its context with the selected client.
+- **Copier-coller** works with any AI app or agent, without a local AI client. Preview the full request, click **Copier la demande**, choose where to send it and paste the answer back into Dalil. Use plain text for questions and JSON with the original `requestId` for reviews and ticket proposals.
+
+Dalil never reads your clipboard. Clipboard history, device sync and AI providers may retain copied content. Check requests for secrets. Accepted plans write shared files under `.dalil/`. See [commands and privacy limits](adapters/vscode/README.md) before sharing code.
+
+![Example with fictional data showing the four mentor options and a manual review of a reading list](adapters/vscode/example.png)
 
 ## A review in practice
 
-[Share beta feedback](https://github.com/Sidox-ops/dalil/issues/new?template=beta-feedback.yml) after setup or your first review. The form is public. Leave out code, prompts, logs and personal information.
+[Share first-review feedback](https://github.com/Sidox-ops/dalil/issues/new?template=beta-feedback.yml) after setup or your first review. The form is public. Leave out code, prompts, logs and personal information.
 
 A developer is adding an endpoint to a reading list API. Here’s an example of how Dalil can help them check who can see each book.
 
@@ -179,3 +187,8 @@ Run `python3 -B -m unittest discover -s tests -v` in a trusted **Dalil checkout*
 [Architecture and decisions](docs/architecture.md) · [CLI reference](dalil/references/workflows.md) · [Evaluation scenarios](evals/SCENARIOS.md) · [Changelog](CHANGELOG.md) · [V1 roadmap](ROADMAP.md) · [MIT license](LICENSE)
 
 The examples and onboarding take inspiration from [Meng To’s skills](https://github.com/mengto/skills) and [Anthropic’s Frontend Design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design).
+
+
+## Support
+
+[Buy Sidox a coffee](https://buymeacoffee.com/prosidox8) to support maintenance. Dalil is free under the MIT license. You can also help by [sharing your first review experience](https://github.com/Sidox-ops/dalil/issues/new?template=beta-feedback.yml) or [contributing an example](CONTRIBUTING.md).

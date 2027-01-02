@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## VS Code 0.2.4
 
-### VS Code 0.2.3 preview
+- Start a saved-file review in a fresh folder without Python or a Git repository. Shared planning still requires supported filesystem operations.
+- Identify invalid fields in manual replies and keep the original request identity for corrections.
+- Verify packaged files and provide a companion SHA-256 digest. The standalone skill retains its own version.
 
 - Choose an agent connection through Codex, Claude Code or Hermes, or use **Copier-coller** with any AI app for questions, reviews and ticket proposals.
 - Preview each manual request before copying. Dalil only writes to the clipboard on request. Paste plain text for chat or request-bound JSON for reviews and plans.
