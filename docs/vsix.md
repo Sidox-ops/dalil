@@ -30,3 +30,5 @@ For an offline build, point `DALIL_VSCE_CLI` at the trusted JavaScript entry poi
 The macOS test also passed with an accented folder name containing a space. To include real ticket writes in the extension test, set `DALIL_SMOKE_PROJECT` to the canonical absolute path of the disposable test folder containing only the synthetic `lib.rs`. The test creates a ticket, rejects an uppercase check, accepts the corrected reply for the same request, finishes the ticket and reopens it. This leaves a paused ticket in the temporary folder.
 
 Version 0.2.5 passed the same installed extension test on macOS, including ticket progression. The public GitHub download matched the file submitted to Microsoft. All 35 files inside it matched the [CI build](https://github.com/Sidox-ops/dalil/actions/runs/53287052357). Use the checksum distributed with your download, as ZIP metadata can vary between builds.
+
+The public Marketplace installation via `code --install-extension sidox-ops.dalil-mentor` installed 0.2.5 in a fresh macOS profile. The installed icon matched the repository PNG byte for byte.

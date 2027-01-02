@@ -7,9 +7,7 @@
 [![CI](https://github.com/Sidox-ops/dalil/actions/workflows/ci.yml/badge.svg)](https://github.com/Sidox-ops/dalil/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-52dec9)](LICENSE)
 [![VS Code Desktop](https://img.shields.io/badge/VS_Code-1.150%2B-007ACC)](adapters/vscode/README.md)
-<!-- Activate after Marketplace verification
 [![Install in VS Code](https://img.shields.io/badge/Install_in_VS_Code-Dalil-007ACC?style=for-the-badge)](https://marketplace.visualstudio.com/items?itemName=sidox-ops.dalil-mentor)
--->
 
 [![Download Dalil VSIX](https://img.shields.io/badge/Download_VSIX-0.2.5-007ACC?style=for-the-badge)](https://github.com/Sidox-ops/dalil/releases/download/vscode-v0.2.5/dalil-mentor-0.2.5.vsix)
 
@@ -17,7 +15,7 @@
 
 French sidebar · No Dalil account or telemetry · Your chosen AI provider may process code and charge for usage.
 
-Open **Extensions: Install from VSIX…** in VS Code Desktop, then run **Dalil : Ouvrir le panneau**. For a first review, open a saved file in a trusted folder and choose **Copier-coller → Continuer → Lancer une revue**.
+Install from the Marketplace or run `code --install-extension sidox-ops.dalil-mentor`. For a downloaded file, use **Extensions: Install from VSIX…**. Then run **Dalil : Ouvrir le panneau**. For a first review, open a saved file in a trusted folder and choose **Copier-coller → Continuer → Lancer une revue**.
 
 ## Choose one way to start
 
