@@ -12,5 +12,9 @@ try {
   const src = path.resolve(__dirname,'../../dalil')
   for (const f of ['scripts','references/review.md','references/mentoring.md','references/backlog.md','references/roadmap.md'])
     fs.cpSync(path.join(src,f),path.join(staging,'core',f),{recursive:true,filter:p=>fs.lstatSync(p).isDirectory() || /\.(py|md)$/.test(p)})
-  execFileSync('npx',['--yes','@vscode/vsce@4.1.1','package','--no-dependencies','--out',out+'/'],{cwd:staging,stdio:'inherit'})
+  const archive=path.join(out,pkg.name+'-'+pkg.version+'.vsix')
+  const npm=process.env.npm_execpath
+  if(!npm) throw Error('Run npm --prefix adapters/vscode run package')
+  execFileSync(process.execPath,[npm,'exec','--yes','--','@vscode/vsce@4.1.1','package',
+    '--no-dependencies','--out',archive],{cwd:staging,stdio:'inherit'})
 } finally { fs.rmSync(staging,{recursive:true,force:true}) }
