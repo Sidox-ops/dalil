@@ -41,7 +41,7 @@
     "package": "node pack.js"
   },
   "license": "MIT",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "engines": {
     "vscode": "^1.150.0"
   },
@@ -112,7 +112,7 @@
   ],
   "icon": "icon.png",
   "galleryBanner": {
-    "color": "#0b2035",
+    "color": "#042e30",
     "theme": "dark"
   },
   "homepage": "https://github.com/Sidox-ops/dalil#readme",

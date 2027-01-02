@@ -1,5 +1,9 @@
 # Changelog
 
+## VS Code 0.2.5
+
+- Introduce the Arabic دليل wordmark for the extension icon and update the Marketplace banner. The mentoring features and requirements are unchanged from 0.2.4.
+
 ## VS Code 0.2.4
 
 - Start a saved-file review in a fresh folder without Python or a Git repository. Shared planning still requires supported filesystem operations.

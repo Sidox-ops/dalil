@@ -1,6 +1,6 @@
 # Dalil · دليل
 
-![Dalil · دليل — a Git branch leads to a compass](docs/images/dalil.svg)
+<img src="adapters/vscode/icon.png" width="116" alt="Dalil · دليل">
 
 **Build your project. Learn to review your own code.** Dalil is a free, open-source AI mentor. Turn a feature into small tickets, write the code yourself and get feedback tied to a line in your diff. Fix it and ask for another review.
 
@@ -82,7 +82,7 @@ Use the [verified VSIX instructions](docs/vsix.md) to install a release without 
 
 ```sh
 npm --prefix adapters/vscode run package
-code --install-extension dist/dalil-mentor-0.2.4.vsix
+code --install-extension dist/dalil-mentor-0.2.5.vsix
 ```
 
 Run **Dalil : Ouvrir le panneau** and choose a mode in the header.

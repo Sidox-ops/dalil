@@ -32,7 +32,7 @@ For a verified build, open a successful [CI run](https://github.com/Sidox-ops/da
 
 Install the verified file through **Extensions: Install from VSIX…**. No npm or Node.js installation is needed for this route.
 
-The published skill ZIP does not include the extension. [Build the VSIX from source](#build-and-test) or select a trusted `dalil-mentor-0.2.4.vsix` with **Extensions: Install from VSIX…**. Open one trusted local folder. Run **Dalil : Ouvrir le panneau** and use the header selector.
+The published skill ZIP does not include the extension. [Build the VSIX from source](#build-and-test) or select a trusted `dalil-mentor-0.2.5.vsix` with **Extensions: Install from VSIX…**. Open one trusted local folder. Run **Dalil : Ouvrir le panneau** and use the header selector.
 
 | Option | How it works |
 | --- | --- |
@@ -78,7 +78,7 @@ For a new checkout, run `git clone https://github.com/Sidox-ops/dalil.git` and t
 ```sh
 npm --prefix adapters/vscode run package
 python3 -B tools/verify_vsix.py
-code --install-extension dist/dalil-mentor-0.2.4.vsix
+code --install-extension dist/dalil-mentor-0.2.5.vsix
 ```
 
 If the `code` command is unavailable, choose [Extensions: Install from VSIX…](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix) and select the file in `dist/`.
