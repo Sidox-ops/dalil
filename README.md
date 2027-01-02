@@ -11,9 +11,13 @@
 [![Install in VS Code](https://img.shields.io/badge/Install_in_VS_Code-Dalil-007ACC?style=for-the-badge)](https://marketplace.visualstudio.com/items?itemName=sidox-ops.dalil-mentor)
 -->
 
-**[Get Dalil for VS Code](adapters/vscode/README.md)** · [Try a commit review with the standalone skill](docs/quickstart.md)
+[![Download Dalil VSIX](https://img.shields.io/badge/Download_VSIX-0.2.4-007ACC?style=for-the-badge)](https://github.com/Sidox-ops/dalil/releases/download/vscode-v0.2.4/dalil-mentor-0.2.4.vsix)
+
+[SHA-256](https://github.com/Sidox-ops/dalil/releases/download/vscode-v0.2.4/dalil-mentor-0.2.4.vsix.sha256) · [Verify and install](docs/vsix.md) · [Try a commit review with the standalone skill](docs/quickstart.md)
 
 French sidebar · No Dalil account or telemetry · Your chosen AI provider may process code and charge for usage.
+
+Open **Extensions: Install from VSIX…** in VS Code Desktop, then run **Dalil : Ouvrir le panneau**. For a first review, open a saved file in a trusted folder and choose **Copier-coller → Continuer → Lancer une revue**.
 
 ## Choose one way to start
 

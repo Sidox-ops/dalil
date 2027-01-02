@@ -1,6 +1,6 @@
 # Install a verified Dalil VSIX
 
-Download the VSIX and its matching .sha256 file from the same [VS Code release](https://github.com/Sidox-ops/dalil/releases). A skill ZIP cannot be installed in VS Code. No Node.js or npm is needed. In a new folder containing just the pair, verify the filename and digest.
+Download the VSIX and its matching .sha256 file from the same [VS Code release](https://github.com/Sidox-ops/dalil/releases/tag/vscode-v0.2.4). A skill ZIP cannot be installed in VS Code. No Node.js or npm is needed. In a new folder containing just the pair, verify the filename and digest.
 
 - macOS — `shasum -a 256 -c *.vsix.sha256`
 - Linux — `sha256sum -c *.vsix.sha256`
