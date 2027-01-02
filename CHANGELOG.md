@@ -5,7 +5,8 @@
 - Start a saved-file review in a fresh folder without Python or a Git repository. Shared planning still requires supported filesystem operations.
 - Identify invalid fields in manual replies and keep the original request identity for corrections.
 - Verify packaged files and provide a companion SHA-256 digest. The standalone skill retains its own version.
-
+- Require the repository root for editor Git reviews so opening a subfolder cannot expand the review to sibling folders.
+- Accept Windows Python launchers and executable clients, normalize nested paths and check the interpreter version before loading a project.
 - Choose an agent connection through Codex, Claude Code or Hermes, or use **Copier-coller** with any AI app for questions, reviews and ticket proposals.
 - Preview each manual request before copying. Dalil only writes to the clipboard on request. Paste plain text for chat or request-bound JSON for reviews and plans.
 - Reject malformed and mismatched responses and recheck the backlog and review scope before applying results. The sidebar separates personal progress from review verdicts.

@@ -34,16 +34,19 @@ exports.run = async () => {
     assert.equal(api.inspect().preview,undefined)
     assert.deepEqual(api.inspect().state.reviews,[])
     const fixture={id:'DEMO-1',title:'A title',task:'Explain this source file.',criteria:['A test case'],dependsOn:[]}
-    await api.receive({action:'manual',ticket:fixture})
-    assert.equal(api.inspect().proposal.tickets[0].id,fixture.id)
-    await api.receive({action:'discard'})
-    assert.equal(api.inspect().board.revision,'empty')
-    const plan=api.receive({action:'plan',goal:'Read a book'})
-    await until(()=>api.inspect().preview || api.inspect().error)
-    assert.match(api.inspect().preview.prompt,/Read a book/)
-    await api.receive({action:'cancel'})
-    await plan
-    assert.equal(api.inspect().board.revision,'empty')
+    const planning=!api.inspect().board.standalone
+    if(planning) {
+      await api.receive({action:'manual',ticket:fixture})
+      assert.equal(api.inspect().proposal.tickets[0].id,fixture.id)
+      await api.receive({action:'discard'})
+      assert.equal(api.inspect().board.revision,'empty')
+      const plan=api.receive({action:'plan',goal:'Read a book'})
+      await until(()=>api.inspect().preview || api.inspect().error)
+      assert.match(api.inspect().preview.prompt,/Read a book/)
+      await api.receive({action:'cancel'})
+      await plan
+      assert.equal(api.inspect().board.revision,'empty')
+    }
     // Exercise Copy-paste without touching the user's clipboard or invoking an agent.
     let copied,lastPrompt
     api.setClipboard({writeText:async text=>{copied=text}})
@@ -76,18 +79,20 @@ exports.run = async () => {
     await receive({action:'reply',id,text:'Vérifie le cas vide.'})
     await question
     assert.equal(inspect().chat.at(-1).text,'Vérifie le cas vide.')
-    const roadmap=receive({action:'plan',goal:'Review a function'})
-    id=await copyPreview()
-    await receive({action:'reply',id,text:'{broken'})
-    await until(()=>inspect().error)
-    assert.match(inspect().error,/JSON/)
-    assert.equal(inspect().proposal,undefined)
-    await receive({action:'reply',id,text:JSON.stringify({requestId:id,
-      project:{name:'Example',description:'Practice',stack:['Rust'],learningGoals:[]},tickets:[fixture]})})
-    await roadmap
-    assert.equal(inspect().proposal.tickets[0].id,fixture.id)
-    assert.equal(inspect().board.revision,'empty')
-    await receive({action:'discard'})
+    if(planning) {
+      const roadmap=receive({action:'plan',goal:'Review a function'})
+      id=await copyPreview()
+      await receive({action:'reply',id,text:'{broken'})
+      await until(()=>inspect().error)
+      assert.match(inspect().error,/JSON/)
+      assert.equal(inspect().proposal,undefined)
+      await receive({action:'reply',id,text:JSON.stringify({requestId:id,
+        project:{name:'Example',description:'Practice',stack:['Rust'],learningGoals:[]},tickets:[fixture]})})
+      await roadmap
+      assert.equal(inspect().proposal.tickets[0].id,fixture.id)
+      assert.equal(inspect().board.revision,'empty')
+      await receive({action:'discard'})
+    }
     const review=api.prepare('file')
     id=await copyPreview()
     assert(lastPrompt.includes(doc.getText().trim()))
@@ -116,8 +121,29 @@ exports.run = async () => {
     await stale
     assert.match(inspect().error,/enregistre|changé/)
     assert.equal(inspect().state.reviews.length,1)
+    await vscode.window.showTextDocument(doc)
     await vscode.commands.executeCommand('undo')
+    await until(()=>!doc.isDirty)
     assert.equal(doc.isDirty,false)
+    // Only opt into shared writes for an explicitly disposable smoke project.
+    if(planning && process.env.DALIL_SMOKE_PROJECT===root.uri.fsPath) {
+      assert.equal(inspect().board.revision,'empty')
+      await receive({action:'manual',ticket:fixture})
+      await receive({action:'accept',id:fixture.id})
+      assert.equal(inspect().state.ticket.id,fixture.id)
+      const current=api.prepare('file')
+      id=await copyPreview()
+      const answer=check=>receive({action:'reply',id,text:JSON.stringify({...reply,requestId:id,checks:[check]})})
+      await answer('OK')
+      await until(()=>inspect().error)
+      assert.match(inspect().error,/checks\[0\]/)
+      await answer('ok')
+      await current
+      await receive({action:'finish',id:fixture.id})
+      assert.equal(inspect().board.tickets[0].status,'done')
+      await receive({action:'reopen',id:fixture.id})
+      assert.equal(inspect().board.tickets[0].status,'paused')
+    }
   }
   console.log('DALIL_SMOKE_OK')
 }

@@ -227,3 +227,19 @@ test('standalone controller previews, cancels and rechecks a saved file without 
   assert(actions.every(action=>action==='show'))
   assert(!fs.existsSync(path.join(root,'.dalil')))
 })
+
+test('without a trusted Python, a fresh folder works but an existing backlog cannot be ignored',async t=>{
+  const root=sample(t)
+  const runtime=require('./runtime')
+  // Exclude the whole filesystem containing Python from trusted candidates.
+  runtime.setWorkspaceRoot(()=>path.parse(process.execPath).root)
+  t.after(()=>runtime.setWorkspaceRoot(()=>undefined))
+  if(require('./executables').interpreters(path.parse(process.execPath).root).length)
+    return t.skip('An interpreter is on another volume')
+  const board=await runtime.board(root)
+  assert.equal(board.revision,'no-python')
+  assert.match(board.standalone,/Python/)
+  assert(!fs.existsSync(path.join(root,'.dalil')))
+  fs.mkdirSync(path.join(root,'.dalil'))
+  await assert.rejects(runtime.board(root),/parcours existant/)
+})

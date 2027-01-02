@@ -24,3 +24,7 @@ Create a normal GitHub release targeting that exact commit with tag `vscode-vX.Y
 ## Verification record
 
 VSIX 0.2.4 was installed in an empty extensions directory with a fresh profile on macOS 26.5.1, VS Code Desktop 1.150.0 arm64. The installed files ran in extension test mode against a disposable lib.rs. The Copier-coller test passed, including a simulated clipboard, mismatched request ID, successful import, cancellation and a stale buffer. No live model or Marketplace installation was involved.
+
+For an offline build, point `DALIL_VSCE_CLI` at the trusted JavaScript entry point of an existing @vscode/vsce 4.1.1 installation. Run the normal packaging and verification commands. Leave the variable unset for CI.
+
+The macOS test also passed with an accented folder name containing a space. To include real ticket writes in the extension test, set `DALIL_SMOKE_PROJECT` to the canonical absolute path of the disposable test folder containing only the synthetic `lib.rs`. The test creates a ticket, rejects an uppercase check, accepts the corrected reply for the same request, finishes the ticket and reopens it. This leaves a paused ticket in the temporary folder.
