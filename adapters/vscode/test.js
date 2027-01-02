@@ -87,7 +87,7 @@ test('Copy-paste reviews bind the response to a single request and verify its sc
 })
 test('Copy-paste plans require tickets, chat accepts plain text and rejects the copied prompt',()=>{
   const task=manual.request('plan','Read')
-  assert.throws(()=>manual.response(task,JSON.stringify({requestId:task.id,tickets:[]})),/manquants/)
+  assert.throws(()=>manual.response(task,JSON.stringify({requestId:task.id,tickets:[]})),/project.*manquant/)
   const chat=manual.request('chat','Question')
   assert.deepEqual(manual.response(chat,' Un indice '),{answer:'Un indice'})
   for(const text of [chat.prompt,'  ',null,'a'.repeat(12001)]) assert.throws(()=>manual.response(chat,text))
@@ -109,4 +109,24 @@ test('manual reviews reject malformed findings, unexpected fields and unknown ch
   for(const fields of [{checks:['yes']},{summary:null},{extra:true},{findings:[null]},
     {findings:[{...finding,blocking:'false'}]},{findings:[{...finding,line:1.5}]}])
     assert.throws(()=>manual.response(task,JSON.stringify({...result,requestId:task.id,...fields})),/JSON/)
+})
+
+test('pasted replies identify only trusted fields and can be fixed in place',()=>{
+  const review=manual.request('review','code')
+  const plan=manual.request('plan','goal')
+  const parse=(task,fields)=>manual.response(task,JSON.stringify({requestId:task.id,...fields}))
+  const good={...result,checks:['ok']}
+  assert.throws(()=>parse(review,{...good,checks:['OK']}),/checks\[0\].*ok, fix, unknown/)
+  assert.throws(()=>parse(review,{...good,findings:[{...finding,line:undefined}]}),/findings\[0\].line.*manquant/)
+  assert.deepEqual(parse(review,good),good)
+  const {status,...ticket}=t1
+  const project={name:'App',description:'Goal',stack:[],learningGoals:[]}
+  const submit=t=>parse(plan,{project,tickets:[ticket,t]})
+  assert.throws(()=>submit({...ticket,criteria:['a',42]}),/tickets\[1\].criteria\[1\].*texte/)
+  assert.throws(()=>submit({...ticket,privateKey:'privateValue'}),err=>{
+    assert.match(err.message,/tickets\[1\].*inattendu/)
+    assert.doesNotMatch(err.message,/private/)
+    return true
+  })
+  assert.equal(submit({...ticket,id:'B'}).tickets.length,2)
 })

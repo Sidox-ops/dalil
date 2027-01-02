@@ -15,15 +15,34 @@ function request(kind, prompt) {
 }
 
 // Only the keywords used by the bundled plan and review schemas.
-function matches(schema, value) {
+function validate(schema, value, path='') {
+  const fail=reason=>{throw Error('JSON · '+(path || 'racine')+' — '+reason)}
   switch(schema.type) {
     case 'object':
-      return value !== null && typeof value==='object' && !Array.isArray(value) &&
-        Object.keys(value).length===schema.required.length &&
-        schema.required.every(k=>Object.hasOwn(value,k) && matches(schema.properties[k],value[k]))
-    case 'array': return Array.isArray(value) && value.every(item=>matches(schema.items,item))
-    case 'integer': return Number.isSafeInteger(value)
-    default: return typeof value===schema.type && (!schema.enum || schema.enum.includes(value))
+      if(!value || typeof value!=='object' || Array.isArray(value)) fail('objet attendu.')
+      for(const key of schema.required) {
+        const field=path ? path+'.'+key : key
+        if(!Object.hasOwn(value,key)) throw Error('JSON · '+field+' — champ obligatoire manquant.')
+        validate(schema.properties[key],value[key],field)
+      }
+      if(Object.keys(value).length!==schema.required.length)
+        fail('champ inattendu. Champs autorisés : '+schema.required.join(', ')+'.')
+      break
+    case 'array':
+      if(!Array.isArray(value)) fail('tableau attendu.')
+      value.forEach((item,index)=>validate(schema.items,item,path+'['+index+']'))
+      break
+    case 'integer':
+      if(!Number.isSafeInteger(value)) fail('nombre entier attendu.')
+      break
+    case 'boolean':
+      if(typeof value!=='boolean') fail('true ou false attendu.')
+      break
+    case 'string':
+      if(schema.enum && !schema.enum.includes(value)) fail('valeurs autorisées : '+schema.enum.join(', ')+'.')
+      if(typeof value!=='string') fail('texte attendu.')
+      break
+    default: fail('schéma non pris en charge.')
   }
 }
 
@@ -40,12 +59,11 @@ function response(request, text) {
     value=JSON.parse(fenced ? fenced[1] : text.trim())
   } catch { throw Error('JSON illisible. Copie tout le bloc JSON, accolades comprises.') }
   if(value?.requestId!==request.id)
-    throw Error('L’identifiant ne correspond pas. Reprends la réponse à cette demande.')
-  if(request.kind==='plan' && (!Array.isArray(value.tickets) || !value.tickets.length || !value.project))
-    throw Error('Projet ou tickets manquants dans la réponse.')
+    throw Error('L’identifiant requestId est absent ou incorrect. Reprends la réponse à cette demande.')
   const {requestId,...payload}=value
-  if(!matches(require('./'+request.kind+'.schema.json'),payload))
-    throw Error('Format JSON incorrect. Vérifie les champs et leurs types dans la réponse.')
+  validate(require('./'+request.kind+'.schema.json'),payload)
+  if(request.kind==='plan' && !payload.tickets.length)
+    throw Error('JSON · tickets — au moins un ticket attendu.')
   return payload
 }
 module.exports={name,request,response}
