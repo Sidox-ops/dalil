@@ -8,14 +8,20 @@ const api = require('./review')
 const {board:backlog} = require('./runtime')
 const {sessionStore,canFinish,key} = require('./sessions')
 const mentor = require('./mentor')
+const manual = require('./manual')
 const history = require('./history')
 
 function activate(ctx) {
   const {subscriptions, workspaceState:store} = ctx
   const sessions = sessionStore(store)
+  let clipboard = vscode.env.clipboard
   let view, job, preview, status = '', error = '', proposal, lastRead, loading, tab
   let saveLocally = store.get('saveLocally',false)
   let agent = store.get('agent','Codex')
+  if(agent==='Claude Desktop') agent=manual.name // Previous workspace setting
+  if(agent==='Claude') agent='Claude Code'
+  let chooser, handoff
+  const manualMode=()=>agent===manual.name
   let model=store.get("hermesModel","")
   let board, archived, changedSinceReview=false
   let state = {ticket:null,checks:[],reviews:[]}
@@ -57,6 +63,8 @@ function activate(ctx) {
     tab=undefined
     return view.webview.postMessage({...state,busy:!!job,status,error,preview,proposal,changedSinceReview,finish:!!lastRead && canFinish(state.ticket,state.reviews[0]),board,agent,model,chat:chat(),current:threads().current,threads:threads().rows.map(r=>r[0]?.text.slice(0,55) || "Nouveau fil"),
       tab:navigation,archived,saveLocally,legacy:!!store.get('personal') && !board?.project,
+      chooser,manualMode:manualMode(),
+      handoff:handoff && {id:handoff.id,kind:handoff.kind,label:handoff.label},
       project:root()?.name,active:activeFile()})
   }
   function apply(next) {
@@ -93,6 +101,7 @@ function activate(ctx) {
   }
   async function busy(label,task) {
     if(job || !root() || !board) return
+    chooser=undefined
     loading=null
     const controller=job=new AbortController()
     const repo=root().uri.fsPath
@@ -110,6 +119,7 @@ function activate(ctx) {
       if (!controller.signal.aborted) error=e.message
     } finally {
       preview=undefined
+      handoff=undefined
       status=''
       job=undefined
       draw()
@@ -126,9 +136,42 @@ function activate(ctx) {
       draw()
     })
     preview=undefined
-    status='Réponse de '+agent+'…'
+    status=manualMode()?'Préparation de la copie…':'Réponse de '+agent+'…'
     draw()
     return ok && !job.signal.aborted
+  }
+  async function exchange(kind,data,signal,validate,verify) {
+    const request=manualMode()?manual.request(kind,data.prompt):null
+    if(request || kind!=='chat') {
+      if(!await confirm({...data,prompt:request?.prompt ?? data.prompt})) return
+    }
+    if(verify) await verify()
+    if(signal.aborted) return
+    if(!request) {
+      const output=await mentor.ask(agent,kind,data.prompt,signal,model)
+      if(verify) await verify()
+      if(!signal.aborted) return validate(output)
+      return
+    }
+    await clipboard.writeText(request.prompt)
+    while(!signal.aborted) {
+      const text=await new Promise(resolve=>{
+        const cancel=()=>resolve()
+        handoff={...request,label:data.label,resolve(value){
+          signal.removeEventListener('abort',cancel)
+          resolve(value)
+        }}
+        signal.addEventListener('abort',cancel,{once:true})
+        draw()
+      })
+      handoff=undefined
+      if(signal.aborted) return
+      error=''
+      if(verify) await verify()
+      if(signal.aborted) return
+      try { return await validate(manual.response(request,text)) }
+      catch(e) { error=e.message }
+    }
   }
   async function checkBoard(repo) {
     const current=await backlog(repo)
@@ -158,10 +201,13 @@ function activate(ctx) {
       if(action==='finish') tab='project'
     })
   }
-  async function propose(repo,plan) {
+  async function validatedPlan(repo,plan) {
     const data={...plan,revision:board.revision}
     const next=await backlog(repo,'validate',data)
-    proposal={project:next.project,tickets:data.tickets,revision:data.revision,blocked:next.blocked}
+    return {project:next.project,tickets:data.tickets,revision:data.revision,blocked:next.blocked}
+  }
+  async function propose(repo,plan) {
+    proposal=await validatedPlan(repo,plan)
     tab='project'
   }
   function accept(start) {
@@ -174,7 +220,7 @@ function activate(ctx) {
   async function define() {
     await focus()
     if(!board) await refresh()
-    if(!job){ tab='manual'; draw() }
+    if(!job){ chooser=undefined; tab='manual'; draw() }
   }
   function dirty(repo) {
     return workspace.textDocuments.some(doc=>doc.isDirty && workspace.getWorkspaceFolder(doc.uri)?.uri.fsPath===repo)
@@ -205,7 +251,7 @@ function activate(ctx) {
         {label:'Dernier commit',description:'HEAD comparé à son parent',kind:'commit'}
       ]
       const pick=kind ? choices.find(c=>c.kind===kind) :
-        await window.showQuickPick(choices,{title:'Que doit examiner '+agent+' ?'},signalToken(signal))
+        await window.showQuickPick(choices,{title:'Que faut-il examiner ?'},signalToken(signal))
       if(!pick || signal.aborted) return
       const read=async()=>{
         if(repo!==root()?.uri.fsPath) throw Error('Le projet a changé.')
@@ -225,16 +271,14 @@ function activate(ctx) {
       const previous=state.reviews.find(r=>r.files?.some(name=>paths.includes(name)))
       const prompt=api.request(state.ticket,previous?.findings.filter(f=>paths.includes(f.file)),data)
       const label=pick.label+(data.head?' · '+data.head.slice(0,7):'')
-      if(!await confirm({label,files:paths,patches:data.patches,prompt,excluded:Object.keys(data.skipped||{}).length})) return
       const verify=async()=>{
         if((await read()).snapshot!==data.snapshot) throw Error('Le code a changé. Relance la revue sur la nouvelle version.')
         await checkBoard(repo)
       }
-      await verify()
-      const output=await mentor.ask(agent,'review',prompt,signal,model)
-      const result=validated(output,state.ticket?.criteria.length || 0,data)
-      await verify()
-      if(signal.aborted) return
+      const result=await exchange('review',{label,files:paths,patches:data.patches,prompt,
+        excluded:Object.keys(data.skipped||{}).length},signal,
+        output=>validated(output,state.ticket?.criteria.length || 0,data),verify)
+      if(!result || signal.aborted) return
       lastRead=verify
       changedSinceReview=false
       state.reviews.unshift({...result,label,agent,partial:data.partial,at:Date.now(),number:(state.reviews[0]?.number || 0)+1})
@@ -251,11 +295,13 @@ function activate(ctx) {
 
   async function generate(repo,brief,signal,imported=false) {
     const prompt=mentor.planPrompt(board,brief,imported)
-    if(!await confirm({label:imported?'Extraction des tickets':'Proposition de parcours',files:[],prompt})) return
-    const plan=await mentor.ask(agent,'plan',prompt,signal,model)
-    if(signal.aborted) return
+    const label=imported?'Extraction des tickets':'Proposition de parcours'
+    const plan=await exchange('plan',{label,files:[],prompt},signal,
+      output=>validatedPlan(repo,{project:output.project,tickets:output.tickets}),()=>checkBoard(repo))
+    if(!plan || signal.aborted) return
     await checkBoard(repo)
-    await propose(repo,{project:plan.project,tickets:plan.tickets})
+    proposal=plan
+    tab='project'
   }
   function plan(m) {
     return busy('Préparation du cadrage…',async (repo,signal)=>{
@@ -274,7 +320,7 @@ function activate(ctx) {
       if(!rows.length) throw Error('Aucun historique local compatible pour ce dossier. Colle la consigne dans le cadrage.')
       const items=rows.map((r,i)=>({label:r.name || source.label+' · '+new Date(r.at*1000).toLocaleString('fr-FR'),
         description:r.name?new Date(r.at*1000).toLocaleString('fr-FR'):'#'+(i+1),id:r.id}))
-      const selected=await window.showQuickPick(items,{title:'Choisis le fil à relire avant envoi à '+agent},signalToken(signal))
+      const selected=await window.showQuickPick(items,{title:'Choisis le fil à prévisualiser'},signalToken(signal))
       if(!selected || signal.aborted) return
       const replies=await history.read(source.label,repo,selected.id,signal)
       await generate(repo,history.excerpts(replies),signal,true)
@@ -285,8 +331,8 @@ function activate(ctx) {
     return busy('Ton mentor réfléchit…',async (repo,signal)=>{
       const rows=chat()
       const prompt=mentor.chatPrompt(board,state,rows,text.trim())
-      const result=await mentor.ask(agent,'chat',prompt,signal,model)
-      if(signal.aborted) return
+      const result=await exchange('chat',{label:'Question au mentor',files:[],prompt},signal,output=>output,()=>checkBoard(repo))
+      if(!result || signal.aborted) return
       await checkBoard(repo)
       threads().rows[threads().current]=[...rows,{role:'user',text:text.trim()},{role:'mentor',text:result.answer}].slice(-60)
       tab='chat'
@@ -294,6 +340,14 @@ function activate(ctx) {
   }
   let ready
   const loaded = new Promise(resolve => { ready = resolve })
+  async function choose(welcome=false,onlyIfDisconnected=false) {
+    const options=await mentor.choices()
+    if(job || !board) return
+    if(onlyIfDisconnected && !options.find(o=>o.label===agent)?.notice) return
+    chooser={welcome,options}
+    error=''
+    draw()
+  }
   async function receive(m) {
     const {action,index,number,id}=m
     if(action==='editDraft' && proposal && !job) {
@@ -303,9 +357,21 @@ function activate(ctx) {
         await propose(repo,{project:proposal.project,tickets})
       })
     }
-    if(action==='ready') { await refresh(); ready(); return draw() }
+    if(action==='ready') {
+      await refresh()
+      if(!job && board && !chooser) {
+        if(!board.project && !store.get('agent')) await choose(true)
+        else if(agent==='Claude Code') await choose(false,true)
+      }
+      ready()
+      return draw()
+    }
     if(action==='cancel') return job?.abort()
     if(action==='send' && preview) return job?.confirm(true)
+    if(handoff && id===handoff.id) {
+      if(action==='reply') return handoff.resolve(m.text)
+      if(action==='copy') return clipboard.writeText(handoff.prompt)
+    }
     if(job) return
     if(action==='refresh') return refresh()
     if(action==='open') return commands.executeCommand('vscode.openFolder')
@@ -331,10 +397,12 @@ function activate(ctx) {
       if(value!==undefined){ model=value; await store.update('hermesModel',model);draw() }
       return
     }
-    if(action==='agent') {
-      const choices=await mentor.choices()
-      const selected=await window.showQuickPick(choices,{title:'Choisis ton mentor local'})
-      if(selected && !job) {
+    if(action==='agent') return choose(chooser?.welcome)
+    if(action==='dismiss'){chooser=undefined;return draw()}
+    if(action==='selectAgent' && chooser) {
+      const selected=chooser.options.find(o=>o.label===id)
+      if(selected && !selected.notice) {
+        chooser=undefined
         agent=selected.label
         await store.update('agent',agent)
         error=selected.notice || ''
@@ -385,7 +453,7 @@ function activate(ctx) {
     commands.registerCommand('dalil.open',focus),
     commands.registerCommand('dalil.review',async()=>{await focus();if(!board) await refresh();return prepare()}),
     commands.registerCommand('dalil.ticket',define),
-    commands.registerCommand('dalil.chat',async()=>{await focus();if(!board) await refresh();tab='chat';draw()}),
+    commands.registerCommand('dalil.chat',async()=>{await focus();if(!board) await refresh();chooser=undefined;tab='chat';draw()}),
     commands.registerCommand('dalil.import',async()=>{await focus();if(!board) await refresh();return importChat()}),
     window.registerWebviewViewProvider('dalil.mentor',{resolveWebviewView(v){
       view=v
@@ -394,7 +462,7 @@ function activate(ctx) {
       const nonce=randomBytes(16).toString('hex')
       const asset=name=>w.asWebviewUri(Uri.joinPath(ctx.extensionUri,name))
       w.onDidReceiveMessage(m=>receive(m).catch(e=>window.showErrorMessage(e.message)))
-      v.onDidDispose(()=>{if(view===v) { view=undefined; if (preview) job?.abort() }})
+      v.onDidDispose(()=>{if(view===v) { view=undefined; if (preview || handoff) job?.abort() }})
       w.html=`<!doctype html><html lang="fr"><head><meta charset="UTF-8">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${w.cspSource}; script-src 'nonce-${nonce}'">
         <link rel="stylesheet" href="${asset('style.css')}"></head><body>
@@ -404,6 +472,7 @@ function activate(ctx) {
   )
   if (ctx.extensionMode===vscode.ExtensionMode.Development) focus()
   if (ctx.extensionMode===vscode.ExtensionMode.Test)
-    return {loaded,prepare,receive,inspect:()=>({state,board,preview,proposal,error,active:activeFile()})}
+    return {loaded,prepare,receive,setClipboard:mock=>{clipboard=mock},
+      inspect:()=>({state,board,preview,proposal,error,agent,chooser,handoff:handoff?.id,active:activeFile(),chat:chat()})}
 }
 module.exports={activate}

@@ -1,7 +1,7 @@
 {
   "name": "dalil-mentor",
   "displayName": "Dalil",
-  "description": "Parcours, tickets et revues guidées par Codex, Claude ou Hermes, dans le projet ouvert.",
+  "description": "Parcours, tickets et revues guidées avec Codex, Claude Code, Hermes ou par copier-coller avec l’IA de ton choix.",
   "publisher": "sidox-ops",
   "private": true,
   "preview": true,
@@ -16,6 +16,8 @@
   "files": [
     "LICENSE",
     "README.md",
+    "example.png",
+    "exchange.png",
     "compass.svg",
     "extension.js",
     "model.js",
@@ -29,6 +31,7 @@
     "history.py",
     "runtime.js",
     "mentor.js",
+    "manual.js",
     "sessions.js",
     "core/**"
   ],
@@ -37,7 +40,7 @@
     "package": "node pack.js"
   },
   "license": "MIT",
-  "version": "0.2.1",
+  "version": "0.2.3",
   "engines": {
     "vscode": "^1.150.0"
   },

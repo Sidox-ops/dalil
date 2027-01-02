@@ -14,7 +14,25 @@ Ask about a change in your project. A small Python helper reads Git. Your agent 
 
 The same skill folder works across all three agents. With permission, Dalil can share a [project backlog](dalil/references/backlog.md) through two JSON files in `.dalil/`. Private learning summaries stay outside the project. Dalil has no hosted service, account or telemetry.
 
-The optional [VS Code extension](adapters/vscode/README.md) keeps your ticket, acceptance criteria and review history beside the editor. Use its bundled helper to plan a project, import a local conversation, chat and review real code with a configured Codex, Claude Code or Hermes client. The extension and skill share the MIT license and ship separately.
+## VS Code sidebar · 0.2.3 preview
+
+The [French-language sidebar](adapters/vscode/README.md) bundles the Python helper. It works independently of the standalone skill. Open one trusted local folder in VS Code Desktop 1.150+ with Python 3.10+ and Git 2.35+ for Git reviews. Shared planning requires macOS or Linux.
+
+From a trusted checkout with Node.js 22+ and npm, build and install the extension locally. Packaging may fetch the pinned VSCE tool.
+
+```sh
+npm --prefix adapters/vscode run package
+code --install-extension dist/dalil-mentor-0.2.3.vsix
+```
+
+Run **Dalil : Ouvrir le panneau** and choose a mode in the header.
+
+- **Codex**, **Claude Code** and **Hermes** each use their own configured local client. Review and plan requests have a preview. Sending a chat message immediately shares its context with the selected client.
+- **Copier-coller** works with any AI app or agent, without a local AI client. Preview the full request, click **Copier la demande**, choose where to send it and paste the answer back into Dalil. Use plain text for questions and JSON with the original `requestId` for reviews and ticket proposals.
+
+Dalil never reads your clipboard. Clipboard history, device sync and AI providers may retain copied content. Check requests for secrets. Accepted plans write shared files under `.dalil/`. See [commands and privacy limits](adapters/vscode/README.md) before sharing code.
+
+![Example with fictional data showing the four mentor options and a manual review of a reading list](adapters/vscode/example.png)
 
 ## Install a local skill
 

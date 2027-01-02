@@ -2,6 +2,12 @@ const api = acquireVsCodeApi()
 const app = document.querySelector('#app')
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const paths = {
+  terminal:'M4 5l7 7-7 7m9-1h7',
+  copy:'M9 8h12v13H9zM15 5V3H3v12h3',
+  review:'M13 4H3v16h16V11M10 14l1-4 8-8 3 3-8 8z',
+  down:'M6 9l6 6 6-6',
+  bulb:'M9 21h6m-6-4c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9z',
+  chat:'M3 4h18v13H9l-6 4zM7 9h10M7 13h7',
   folder:'M2 5h7l2 2h11v13H2z',
   arrow:'M5 12h14m-6-6 6 6-6 6',
   code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
@@ -13,15 +19,23 @@ const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${pat
 let state, editingDraft, tab='ticket'
 const post = (action,index) => api.postMessage({action,index})
 function report(r) {
-  return `<div class="meta">${esc(r.agent || 'Codex')} · ${esc(r.label)} · ${new Date(r.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
-    ${r.files?.map(s=>`<div class="filename">${esc(s)}</div>`).join('') || ''}
-    <p>${esc(r.summary)}</p>
-    ${r.checks.length?`<div class="score">${r.checks.filter(c=>c==='ok').length}/${r.checks.length} critères vérifiés</div>`:''}
+  const important=r.findings.filter(f=>f.blocking!==false).length
+  const suggestions=r.findings.length-important
+  const count=r.checks.filter(c=>c==='ok').length
+  return `<div class="meta">${esc(displayName(r.agent || 'Codex'))} · ${esc(r.label)} · ${new Date(r.at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+    <div class="panel recap">
+      ${r.checks.length?`<strong>${count} critère${count===1?'':'s'} vérifié${count===1?'':'s'} sur ${r.checks.length}</strong>`:''}
+      <p>${esc(r.summary)}</p>
+      ${r.findings.length?`<div class="badges">${important?`<span class="badge issue">${important} correction${important>1?'s':''}</span>`:''}
+      ${suggestions?`<span class="badge advice">${suggestions} suggestion${suggestions>1?'s':''}</span>`:''}</div>`:''}
+    </div>
     ${r.partial?'<small>Revue partielle · Certains fichiers ou passages ont été exclus.</small>':''}
-    ${r.findings.map((f,i)=>`<article>${f.blocking===false?'<small>Suggestion</small>':''}<b>${esc(f.title)}</b>
-      ${f.file?`<button class="link source" title="Ouvrir la version locale" data-action="jump" data-index="${i}" data-number="${r.number}">${icon('code')}${esc(f.file)}${f.line?':'+f.line:''} ${icon('arrow')}</button>`:''}
-      <p>${esc(f.detail)}</p><strong>À essayer</strong><p>${esc(f.test)}</p>
-      <details><summary>Un indice</summary><p>${esc(f.hint)}</p></details></article>`).join('')}
+    ${r.files?.length?`<details class="scope"><summary>Fichiers examinés (${r.files.length})</summary>${r.files.map(s=>`<div class="filename">${esc(s)}</div>`).join('')}</details>`:''}
+    ${r.findings.map((f,i)=>`<details class="panel finding" data-key="finding-${r.number}-${i}" ${f.blocking!==false?'open':''}>
+      <summary><span><span class="badge ${f.blocking===false?'advice':'issue'}">${f.blocking===false?'Suggestion':'À corriger'}</span><b>${esc(f.title)}</b></span></summary>
+      ${f.file?`<button class="link source" title="Voir dans le code" data-action="jump" data-index="${i}" data-number="${r.number}">${icon('code')}<span>${esc(f.file)}${f.line?':'+f.line:''}</span> ${icon('arrow')}</button>`:''}
+      <p>${esc(f.detail)}</p><strong>Pour vérifier</strong><p>${esc(f.test)}</p>
+      <details><summary>${icon('bulb')} Piste du mentor</summary><p>${esc(f.hint)}</p></details></details>`).join('')}
     <small>Lecture statique · Tests non exécutés</small>`
 }
 const btn=(action,text,id='',cls='')=>`<button class="${cls}" data-action="${action}" data-id="${esc(id)}">${text}</button>`
@@ -67,15 +81,20 @@ function ticketBody(t) {
   const {checks,reviews,busy}=state
   if(!t) return '<h2>Aucun ticket actif</h2>'+btn('project','Choisir dans le projet','','link')
   const last=state.changedSinceReview?null:reviews[0]
-  return `<h2>Consigne</h2><p>${esc(t.task)}</p>
+  const score=last?.checks.filter(c=>c==='ok').length || 0
+  return `<section class="panel task">${t.objective?`<h2>Objectif</h2><p>${esc(t.objective)}</p>`:''}
+    <h2>Consigne</h2><p>${esc(t.task)}</p></section>
     ${state.changedSinceReview?'<p class="fix">Code modifié depuis la revue. Enregistre et relance-la pour revérifier ces critères.</p>':''}
-    <h2>Critères d’acceptation <span>${checks.filter(Boolean).length}/${t.criteria.length}</span></h2>
-    ${t.criteria.map((c,i)=>`<label><input type="checkbox" data-index="${i}" ${checks[i]?'checked':''} ${busy?'disabled':''}>
-      <span>${esc(c).replace(/^([\d ]+) donne ([\d ]+)$/,'<span class="values">$1 → $2</span>')}${last?`<small class="${last.checks[i]}">${({ok:'✓ Vérifié',fix:'À corriger',unknown:'À vérifier'})[last.checks[i]]}</small>`:''}</span></label>`).join('')}
-    <small>Cases personnelles · Les verdicts viennent de la revue.</small>
-    ${btn('hint',icon('compass')+' Demander un indice','','link')}
-    ${dependents(t)}
-    ${btn('pause','Mettre en pause',t.id,'muted')}`
+    <h2>Critères d’acceptation <span>${score}/${t.criteria.length} vérifiés</span></h2>
+    <section class="panel criteria">${t.criteria.map((c,i)=>{
+      const verdict=last?.checks[i] || 'unknown'
+      return `<label><input type="checkbox" data-index="${i}" ${checks[i]?'checked':''} ${busy?'disabled':''}>
+        <span>${esc(c).replace(/^([\d ]+) donne ([\d ]+)$/,'<span class="values">$1 → $2</span>')}</span>
+        <small class="${verdict}">${({ok:'✓ Vérifié',fix:'À corriger',unknown:'À vérifier'})[verdict]}</small></label>`
+    }).join('')}</section>
+    <small>Coche tes avancées. Seule la revue valide les critères.</small>
+    <div class="extras">${btn('hint',icon('bulb')+' Un indice ?','','link')}${btn('pause','Mettre en pause',t.id,'muted')}</div>
+    ${dependents(t)}`
 }
 function dependents(t) {
   const list=state.board.tickets.filter(x=>x.dependsOn.includes(t.id))
@@ -85,7 +104,7 @@ function previewBody(p) {
   return `<h2>${esc(p.label)}</h2>
     ${p.files.map(name=>`<div class="filename">${esc(name)}</div>`).join('')}
     ${p.excluded?`<small>Revue partielle · ${p.excluded} éléments exclus ou tronqués.</small>`:''}
-    <p>Vérifie le contenu avant envoi à ${esc(state.agent)}. Le fournisseur peut le conserver et décompter du quota.</p>
+    <p>${state.manualMode?'Vérifie ce qui sera copié dans ton presse-papiers. Tu choisis où envoyer la demande. Retire les données sensibles avant tout partage.':'Vérifie le contenu avant envoi à '+esc(displayName(state.agent))+'. Le fournisseur peut le conserver et décompter du quota.'}</p>
     ${p.patches?`<details open><summary>Code à examiner</summary>
       ${Object.entries(p.patches).map(([name,text])=>`<div class="filename">${esc(name)}</div><pre>${esc(text)}</pre>`).join('')}</details>`:''}
     <details ${p.patches?'':'open'}><summary>Requête complète</summary><pre>${esc(p.prompt)}</pre></details>`
@@ -129,13 +148,13 @@ function planForm() {
 function chatBody() {
   const hint=state.ticket?'Donne-moi un premier indice pour ce ticket.':'Aide-moi à cadrer mon projet. Pose-moi une question à la fois.'
   const rows=state.chat.map(m=>`<section class="message ${m.role}">
-    <strong>${m.role==='user'?'Toi':esc(state.agent)}</strong>
+    <strong>${m.role==='user'?'Toi':esc(displayName(state.agent))}</strong>
     <div>${esc(m.text).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')}</div>
     </section>`).join('')
   return `<div class="threads"><details><summary>${icon('history')} Mes fils · ${state.threads?.length || 1}</summary>
     ${(state.threads||[]).map((text,i)=>`<button data-action="thread" data-index="${i}">${i===state.current?'✓ ':''}${esc(text)}</button>`).join('')}
     </details>${btn('newChat','+ Nouveau')}</div>
-    <small>Avec ${esc(state.agent)} · Ce fil reste en mémoire pendant la session. Le client peut en conserver une copie.</small>
+    <small>Avec ${esc(displayName(state.agent))} · Ce fil reste en mémoire pendant la session. Le client peut en conserver une copie.</small>
     <details><summary>Contexte transmis</summary><p>Projet, ticket, dernier retour et jusqu’à huit messages récents. Aucun fichier ajouté automatiquement.</p>
     ${btn('clear','Effacer ce fil local','','link')}</details>
     ${rows || `<div class="welcome">${icon('compass')}<h2>Comment puis-je t’aider ?</h2></div>
@@ -143,9 +162,35 @@ function chatBody() {
       ${state.reviews.length?btn('prefill','Comprendre la dernière revue','Explique-moi le dernier retour avec un exemple différent.','choice'):''}`}
     ${rows?btn('fromChat','Proposer des tickets '+icon('arrow'),'','link'):''}`
 }
+const displayName=agent=>agent==='Claude'?'Claude Code':agent==='Claude Desktop'?'Copier-coller':agent
+function chooseBody({options,welcome}) {
+  const available=options.filter(o=>!o.notice)
+  const selected=available.find(o=>o.label===state.agent)?.label || 'Copier-coller'
+  const symbols={Codex:'terminal','Claude Code':'terminal','Copier-coller':'copy',Hermes:'compass'}
+  return `${welcome?`<section class="welcome panel">${icon('compass')}<h1>Bienvenue sur Dalil</h1>
+    <p>Apprends à développer en travaillant sur ton propre projet.</p></section>`:''}
+    <h2>Choisis ton mentor IA</h2>
+    <form id="chooser">${options.map(o=>`<label class="panel option">
+      ${icon(symbols[o.label])}<span><b>${displayName(o.label)}</b>
+      <small>${esc(o.description)}</small></span>
+      <input type="radio" name="mentor" value="${esc(o.label)}" ${selected===o.label?'checked':''} ${o.notice?'disabled':''}></label>`).join('')}</form>
+    <small>Les connexions agentiques utilisent les clients locaux. En mode copier-coller, tu envoies la demande et colles la réponse ici.</small>
+    ${btn('agent','Actualiser les connexions','','link')}`
+}
+function pasteBody(h) {
+  return `<section class="panel task"><strong>${icon('check')} Demande copiée</strong>
+    <p>${esc(h.label)}${state.ticket?' · '+esc(state.ticket.id):''}</p></section>
+    <h2>1. Dans l’IA de ton choix</h2>
+    <p>Colle la demande dans une conversation et envoie-la.</p>
+    ${btn('copy','Recopier la demande '+icon('copy'),h.id,'choice')}
+    <h2>2. De retour ici</h2>
+    <form id="reply"><label>${h.kind==='chat'?'Colle le texte de la réponse':'Colle le bloc JSON'}
+      <textarea name="reply" rows="7" maxlength="100000" required spellcheck="false" placeholder="Réponse…"></textarea></label></form>
+    <small>La réponse sera vérifiée localement. Tu peux aussi utiliser Ctrl ou ⌘ + Entrée.</small>`
+}
 function menu() {
   return `<header>${icon('folder')}<b>${esc(state.project)}</b>
-    <button class="agent" data-action="agent" title="Changer de mentor">${esc(state.agent)} ⌄</button>
+    <button class="agent" data-action="agent" title="Changer de mentor">${state.manualMode?icon("copy"):""}${esc(displayName(state.agent))} ${icon("down")}</button>
     <details id="menu"><summary aria-label="Options">•••</summary><section>
       ${btn('refresh','Actualiser le parcours')}${btn('manual','Créer un ticket')}${btn('import','Importer un fil')}
       ${state.agent==='Hermes'?btn('model','Modèle · '+esc(state.model||'par défaut')):''}
@@ -156,16 +201,18 @@ function menu() {
 let drafts={},previousScreen
 function stash() {
   const form=app.querySelector('form')
-  if(form){
+  if(form && form.id!=='chooser'){
     drafts[form.getAttribute('id')]=[...form.elements].map(el=>el.type==='checkbox'?el.checked:el.value)
   }
 }
 function render() {
   if(!state) return
   const {ticket:t,checks,reviews,busy,project,preview,status,error,proposal,board,finish}=state
-  const screen=preview?'preview':state.archived?'archive':proposal?'proposal':tab
+  const choosing=!busy && state.chooser
+  const screen=choosing?'chooser':state.handoff?'reply':preview?'preview':state.archived?'archive':proposal?'proposal':tab
   const same=previousScreen===screen
   const focused=document.activeElement
+  const selectedMentor=app.querySelector('#chooser :checked')?.value
   const index=focused?.dataset?.index
   const name=focused?.name
   const caret=focused?.selectionStart
@@ -178,9 +225,15 @@ function render() {
     return
   }
   let body='',footer='',intro='',nav=''
-  if(preview) {
+  if(choosing) {
+    body=chooseBody(choosing)
+    footer=primary('submit','Continuer '+icon('arrow'))+btn('dismiss',choosing.welcome?'Choisir plus tard':'Retour')
+  } else if(state.handoff) {
+    body=pasteBody(state.handoff)
+    footer=primary('submit',({plan:'Vérifier les tickets',review:'Importer la revue',chat:'Ajouter au fil'})[state.handoff.kind])+btn('cancel','Annuler')
+  } else if(preview) {
     body=previewBody(preview)
-    footer=primary('send','Envoyer à '+esc(state.agent))+btn('cancel','Annuler')
+    footer=primary('send',state.manualMode?icon('copy')+' Copier la demande':'Envoyer à '+esc(displayName(state.agent)))+btn('cancel','Annuler')
   } else if(state.archived) {
     body='<h2>'+esc(state.archived.ticket.id+' · '+state.archived.ticket.title)+'</h2>'+reviewsBody(state.archived.reviews)
     footer=primary('back','Retour au parcours')
@@ -193,7 +246,12 @@ function render() {
     body=tab==='plan'?planForm():manual(board)
     footer=primary('submit',tab==='plan'?'Préparer le parcours':'Vérifier le ticket')+btn('project','Retour au projet')
   } else {
-    if(t && tab!=='project') intro=`<div class="identity"><div class="row"><strong>${esc(t.id)}</strong><span>·</span>${state.changedSinceReview?'À revérifier':finish?'Prêt à terminer':reviews[0]?.checks.includes('fix')?'À corriger':'En cours'}</div><h1>${esc(t.title)}</h1></div>`
+    if(t && tab!=='project') {
+      const needsFix=reviews[0]?.checks.includes('fix') || reviews[0]?.findings.some(f=>f.blocking!==false)
+      const label=state.changedSinceReview?'À revérifier':finish?'Prêt à terminer':needsFix?'À corriger':'En cours'
+      intro=`<div class="identity"><div class="row"><strong>${esc(t.id)}</strong>
+        <span class="badge ${label==='À corriger'?'issue':label==='À revérifier'?'advice':''}">${label}</span></div><h1>${esc(t.title)}</h1></div>`
+    }
     nav='<nav>'+[['project','Projet'],['ticket','Ticket'],['reviews','Revues'],['chat','Mentor']].map(([k,label])=>
       `<button data-action="${k}" aria-pressed="${tab===k}">${label}${k==='reviews'&&reviews.length?`<span>${reviews.length}</span>`:''}</button>`).join('')+'</nav>'
     if(tab==='project') body=projectBody(board)
@@ -201,16 +259,18 @@ function render() {
     if(tab==='reviews') body=(state.changedSinceReview?'<p class="fix">Le code a changé depuis cette revue.</p>':'')+reviewsBody(reviews)
     if(tab==='chat') {
       body=chatBody()
-      footer=`<form id="chat"><textarea name="message" rows="3" maxlength="4000" placeholder="Pose une question…" aria-label="Message au mentor" required></textarea></form>`+primary('submit','Envoyer à '+esc(state.agent))
+      footer=`<form id="chat"><textarea name="message" rows="3" maxlength="4000" placeholder="Pose une question…" aria-label="Message au mentor" required></textarea></form>`+primary('submit',state.manualMode?'Préparer la demande':'Envoyer à '+esc(displayName(state.agent)))
     } else if(tab==='project' && t) footer=primary('ticket','Reprendre '+esc(t.id)+' '+icon('arrow'))
     else if(finish) footer=primary('finish','Terminer le ticket',t.id)+btn('review','Relancer une revue')
-    else footer=primary('review',reviews.length && t?'Faire revoir ma correction':'Lancer une revue')
+    else footer=primary('review',icon('review')+(reviews.length && t?'Faire revoir ma correction':'Lancer une revue'))
   }
-  if(busy && !preview) footer=`<div role="status">${esc(status)}</div>`+btn('cancel','Annuler')
-  app.innerHTML=((proposal || state.archived || preview)?'<header>'+icon('folder')+'<b>'+esc(project)+'</b><span>'+esc(state.agent)+'</span></header>':menu())+intro+nav+'<main>'+body+'</main><footer>'+
+  if(busy && !preview && !state.handoff) footer=`<div role="status">${esc(status)}</div>`+btn('cancel','Annuler')
+  app.innerHTML=((choosing || state.handoff || proposal || state.archived || preview)?'<header>'+icon('folder')+'<b>'+esc(project)+'</b><span>'+esc(choosing?'Dalil':displayName(state.agent))+'</span></header>':menu())+intro+nav+'<main>'+body+'</main><footer>'+
     (error?`<p class="fix" role="alert">${esc(error)}</p>`:'')+footer+'</footer>'
   const main=app.querySelector('main')
   const form=app.querySelector('form')
+  if(choosing && same && choosing.options.some(o=>o.label===selectedMentor && !o.notice))
+    form.elements.mentor.value=selectedMentor
   if(form && drafts[form.getAttribute('id')]) [...form.elements].forEach((el,i)=>{
     const val=drafts[form.getAttribute('id')][i]
     if(val!==undefined) el.type==='checkbox'?el.checked=val:el.value=val
@@ -221,11 +281,12 @@ function render() {
     const input=name?form?.elements.namedItem(name):index!==undefined?app.querySelector('[data-index="'+index+'"]'):null
     if(input?.focus){input.focus({preventScroll:true});if(caret!=null) input.setSelectionRange?.(caret,caret)}
   }
-  if(tab==='chat' && !preview && !proposal && (!same || state.tab==='chat' || busy)) main.scrollTop=main.scrollHeight
-  if(busy) app.querySelectorAll('button:not([data-action=send]):not([data-action=cancel]),textarea,input').forEach(el=>el.disabled=true)
+  if(screen==='chat' && (!same || state.tab==='chat' || busy)) main.scrollTop=main.scrollHeight
+  if(busy && !state.handoff) app.querySelectorAll('button:not([data-action=send]):not([data-action=cancel]),textarea,input').forEach(el=>el.disabled=true)
 }
 window.addEventListener('message',({data})=>{
   stash()
+  if(!data.handoff || data.handoff.id!==state?.handoff?.id) delete drafts.reply
   if(data.tab) tab=data.tab
   if(!data.proposal || state?.proposal && state.busy && !data.busy && !data.error) {
     editingDraft=undefined
@@ -240,7 +301,10 @@ window.addEventListener('message',({data})=>{
 })
 function submit() {
   const form=app.querySelector('form')
-  if(!form || !form.reportValidity() || state.busy) return
+  if(!form || !form.reportValidity()) return
+  if(state.handoff) return api.postMessage({action:'reply',id:state.handoff.id,text:form.elements.reply.value})
+  if(state.busy) return
+  if(form.id==='chooser') return api.postMessage({action:'selectAgent',id:form.elements.mentor.value})
   stash()
   const data=new FormData(form)
   const values=Object.fromEntries(data)

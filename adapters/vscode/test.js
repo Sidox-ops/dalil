@@ -71,3 +71,42 @@ test('a fresh window resumes opt-in reviews by ticket content, not status or age
   await two.save(restored,false)
   assert.equal(sessionStore(store).open(plan).reviews.length,0)
 })
+
+const manual=require('./manual')
+test('Copy-paste reviews bind the response to a single request and verify its scope',()=>{
+  const first=manual.request('review','my scope')
+  const other=manual.request('review','my scope')
+  assert.notEqual(first.id,other.id)
+  assert(first.prompt.includes(first.id))
+  const raw=JSON.stringify({...result,requestId:first.id})
+  assert.deepEqual(validated(manual.response(first,'Voici la revue\n```json\n'+raw+'\n```'),0,data).files,['src/lib.rs'])
+  assert.throws(()=>manual.response(other,raw),/identifiant/)
+  assert.throws(()=>manual.response(first,JSON.stringify(result)),/identifiant/)
+  assert.throws(()=>manual.response(first,'broken'),/JSON/)
+  assert.throws(()=>validated(manual.response(first,raw),1,data))
+})
+test('Copy-paste plans require tickets, chat accepts plain text and rejects the copied prompt',()=>{
+  const task=manual.request('plan','Read')
+  assert.throws(()=>manual.response(task,JSON.stringify({requestId:task.id,tickets:[]})),/manquants/)
+  const chat=manual.request('chat','Question')
+  assert.deepEqual(manual.response(chat,' Un indice '),{answer:'Un indice'})
+  for(const text of [chat.prompt,'  ',null,'a'.repeat(12001)]) assert.throws(()=>manual.response(chat,text))
+})
+
+test('manual plans enforce request identity and nested schema before backlog validation',()=>{
+  const task=manual.request('plan','Read')
+  const project={name:'Example',description:'Practice',stack:['Rust'],learningGoals:[]}
+  const {status,...ticket}=t1
+  const payload={project,tickets:[ticket]}
+  const parse=fields=>manual.response(task,JSON.stringify({requestId:task.id,...payload,...fields}))
+  assert.deepEqual(parse({}),payload)
+  assert.throws(()=>parse({requestId:manual.request('plan','Read').id}),/identifiant/)
+  for(const fields of [{project:{...project,stack:'Rust'}},{tickets:[{...ticket,criteria:[1]}]},
+    {tickets:[t1]},{tickets:[null]},{revision:'other'}]) assert.throws(()=>parse(fields),/JSON/)
+})
+test('manual reviews reject malformed findings, unexpected fields and unknown checks',()=>{
+  const task=manual.request('review','code')
+  for(const fields of [{checks:['yes']},{summary:null},{extra:true},{findings:[null]},
+    {findings:[{...finding,blocking:'false'}]},{findings:[{...finding,line:1.5}]}])
+    assert.throws(()=>manual.response(task,JSON.stringify({...result,requestId:task.id,...fields})),/JSON/)
+})

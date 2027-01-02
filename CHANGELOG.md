@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### VS Code 0.2.3 preview
+
+- Choose an agent connection through Codex, Claude Code or Hermes, or use **Copier-coller** with any AI app for questions, reviews and ticket proposals.
+- Preview each manual request before copying. Dalil only writes to the clipboard on request. Paste plain text for chat or request-bound JSON for reviews and plans.
+- Reject malformed and mismatched responses and recheck the backlog and review scope before applying results. The sidebar separates personal progress from review verdicts.
+
 ## 0.2.0-beta.1
 
 - Added shared project planning, prerequisite checks and a single active ticket for the skill and the VS Code 0.2.1 preview.

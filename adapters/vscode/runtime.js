@@ -25,7 +25,9 @@ function run(name, args, {cwd=os.homedir(),signal,input='',timeout=180000,helper
         try { message=JSON.parse(out).error || message } catch {}
       } else if (/model .*not found/i.test(stderr+out)) message='Modèle indisponible. Choisis un modèle installé dans le menu Dalil.'
       else if (/quota|usage limit|rate limit/i.test(stderr)) message='Limite de requêtes atteinte.'
-      else if (/unauthorized|authentication|401|login required|not logged in/i.test(stderr+out)) message='Connecte-toi au client '+name+' puis réessaie.'
+      else if (/unauthorized|authentication|401|login required|not logged in/i.test(stderr+out)) message=name==='claude'
+        ? 'Claude Code est déconnecté. Choisis Copier-coller dans le menu du mentor.'
+        : 'Connecte-toi au client '+name+' puis réessaie.'
       if(err.killed) message='Délai dépassé. Réessaie avec un périmètre plus petit.'
       reject(Error(message))
     })
