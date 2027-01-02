@@ -1,6 +1,6 @@
 # Quickstart · Your first review with Dalil
 
-Install Dalil in your agent, open a Git project and ask for feedback on your last commit.
+Use the published skill ZIP for a commit review. Check that the installed `SKILL.md` lists `metadata.version` as `0.1.0-beta.1`. Shared planning requires the [0.2.0-beta.1 checkout](../README.md#install-a-local-skill) on macOS or Linux. The [VS Code sidebar](../adapters/vscode/README.md) is a separate install.
 
 ```mermaid
 flowchart LR
@@ -60,3 +60,5 @@ An illustrative answer from Dalil might look like this.
 You can follow up with “Help me turn that into a test case. Walk me through the inputs and expected behavior.” You decide what to implement and run.
 
 If your agent can’t find Dalil, check that the manifest is one folder below the skills directory, such as `skills/dalil/SKILL.md`, and restart the agent. If it can’t read the commit, check that the session opened in your project and that Git and Python are available. See the [usage guide](usage.md) for private state and more review examples.
+
+[Share beta feedback](https://github.com/Sidox-ops/dalil/issues/new?template=beta-feedback.yml) after setup or your first review. The form is public. Leave out code, prompts, logs and personal information.

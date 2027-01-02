@@ -14,15 +14,15 @@ Ask about a change in your project. A small Python helper reads Git. Your agent 
 
 The same skill folder works across all three agents. With permission, Dalil can share a [project backlog](dalil/references/backlog.md) through two JSON files in `.dalil/`. Private learning summaries stay outside the project. Dalil has no hosted service, account or telemetry.
 
-## VS Code sidebar · 0.2.3 preview
+## VS Code sidebar · 0.2.4 preview
 
-The [French-language sidebar](adapters/vscode/README.md) bundles the Python helper. It works independently of the standalone skill. Open one trusted local folder in VS Code Desktop 1.150+ with Python 3.10+ and Git 2.35+ for Git reviews. Shared planning requires macOS or Linux.
+The [French-language sidebar](adapters/vscode/README.md) runs independently of the skill in VS Code Desktop 1.150+. Open one trusted local folder and try **Copier-coller** on a saved file. Git reviews require Python 3.10+ and Git 2.35+. Shared tickets require Python and POSIX filesystem support on macOS or Linux. Windows supports standalone use by design and still needs native validation.
 
 From a trusted checkout with Node.js 22+ and npm, build and install the extension locally. Packaging may fetch the pinned VSCE tool.
 
 ```sh
 npm --prefix adapters/vscode run package
-code --install-extension dist/dalil-mentor-0.2.3.vsix
+code --install-extension dist/dalil-mentor-0.2.4.vsix
 ```
 
 Run **Dalil : Ouvrir le panneau** and choose a mode in the header.
@@ -35,6 +35,8 @@ Dalil never reads your clipboard. Clipboard history, device sync and AI provider
 ![Example with fictional data showing the four mentor options and a manual review of a reading list](adapters/vscode/example.png)
 
 ## Install a local skill
+
+The [published ZIP](docs/quickstart.md) contains skill 0.1.0-beta.1 for commit reviews. Use the 0.2.0-beta.1 checkout below for shared tickets. The VS Code extension is separate.
 
 Choose **one** command and run it from the root of a trusted Dalil checkout. The installer requires Node.js 22+ and Python 3.10+ and runs a doctor check automatically. Local reviews require trusted Python 3.10+ and Git 2.35+. No runtime packages are needed.
 
@@ -81,6 +83,8 @@ python3 -I -B dalil/scripts/dalil.py doctor
 ```
 
 ## A review in practice
+
+[Share beta feedback](https://github.com/Sidox-ops/dalil/issues/new?template=beta-feedback.yml) after setup or your first review. The form is public. Leave out code, prompts, logs and personal information.
 
 A developer is adding an endpoint to a reading list API. Here’s an example of how Dalil can help them check who can see each book.
 

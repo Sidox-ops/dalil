@@ -1,10 +1,30 @@
-# Dalil for VS Code · 0.2.3 preview
+# Dalil for VS Code · 0.2.4 preview
 
-A French-language sidebar for VS Code Desktop 1.150 or newer. Tested on macOS with a single trusted local folder. Requires Python 3.10+ and Git 2.35+ for Git reviews. Shared planning uses POSIX file operations on macOS and Linux. The VSIX bundles the helper and teaching references. No additional skill installation is necessary for the sidebar.
+A French-language sidebar for VS Code Desktop 1.150+ in one trusted local folder. The VSIX includes the helper and teaching references. No separate skill installation, Dalil account or telemetry.
+
+**First review** · Open a small saved source file. Choose **Copier-coller → Continuer → Lancer une revue** and select **Fichier ouvert** if prompted. Check the preview before copying. You can try this in a fresh folder without Python, Git, Node.js or a local AI client.
+
+[Share beta feedback](https://github.com/Sidox-ops/dalil/issues/new?template=beta-feedback.yml) after setup or your first review. The form is public. Leave out code, prompts, logs and personal information.
+
+| Feature | Requirements |
+| --- | --- |
+| Saved file and chat | Desktop VS Code. Without Python, an existing `.dalil` folder must be checked before continuing. |
+| Working changes and latest commit | Python 3.10+, Git 2.35+ and the repository root open in VS Code. |
+| Shared tickets, planning and history import | Python 3.10+ on macOS or Linux with protected directory operations. Invalid plans remain errors. |
+
+On Windows, use standalone reviews and chat. The sidebar does not write shared tickets or verify existing plans on systems without protected directory operations. Native Windows testing is pending. For Python features, put `py -3`, `python3` or `python` on PATH and restart VS Code. Windows requires executable clients (.exe). Shell wrappers such as .cmd are skipped. Use Copier-coller if a client is unavailable.
 
 ## Install and choose a mentor
 
-Build the VSIX [from source](#build-and-test) or select a trusted `dalil-mentor-0.2.3.vsix` with **Extensions: Install from VSIX…**. Open one trusted local folder. Run **Dalil : Ouvrir le panneau** and use the header selector.
+For a verified build, open a successful [CI run](https://github.com/Sidox-ops/dalil/actions/workflows/ci.yml) from a trusted commit and extract the **dalil-vsix** artifact if available. In a fresh directory, check the VSIX against its companion file. Stop on any mismatch.
+
+- macOS · `shasum -a 256 -c *.vsix.sha256`
+- Linux · `sha256sum -c *.vsix.sha256`
+- PowerShell · Compare `Get-FileHash *.vsix -Algorithm SHA256` with `Get-Content *.vsix.sha256` for the same filename, ignoring case.
+
+Install the verified file through **Extensions: Install from VSIX…**. No npm or Node.js installation is needed for this route.
+
+Build the VSIX [from source](#build-and-test) or select a trusted `dalil-mentor-0.2.4.vsix` with **Extensions: Install from VSIX…**. Open one trusted local folder. Run **Dalil : Ouvrir le panneau** and use the header selector.
 
 | Option | How it works |
 | --- | --- |
@@ -30,7 +50,7 @@ Agent requests may consume quota or incur charges. Check your provider and model
 
 1. Choose **Copier-coller → Continuer**. Ask a question, propose tickets or start a review. Check **Requête complète** for sensitive data. Cancel if needed.
 2. **Copier la demande** writes the preview to the system clipboard. Dalil never reads it. Clipboard managers and synced devices may keep copies. Choose the destination yourself, paste and send. Keep Dalil open.
-3. Paste the answer into Dalil. Chat takes plain text. For reviews and plans, paste the complete JSON including `requestId`. Dalil checks the ID, required fields and types, then checks the review scope or validates the proposed backlog. Correct invalid answers in place. Review the draft before accepting tickets.
+3. Paste the answer into Dalil. Chat takes plain text. For reviews and plans, paste the complete JSON including `requestId`. Dalil checks the ID, required fields and types, then checks the review scope or validates the proposed backlog. Correct invalid answers in place. For example, `checks[0]` points to the first check. Use `ok`, `fix` or `unknown` in lowercase. Review the draft before accepting tickets.
 
 A changed ticket or backlog invalidates the pending request. If the reviewed code changes, start a new review. The ID catches accidental mix-ups. It cannot authenticate an author or guarantee correct advice. Chat text has no embedded ID. Check it belongs to the current question.
 
@@ -52,7 +72,8 @@ npm --prefix adapters/vscode test
 python3 -B adapters/vscode/history_test.py
 python3 -B -m unittest discover -s tests -p test_backlog.py
 npm --prefix adapters/vscode run package
-code --install-extension dist/dalil-mentor-0.2.3.vsix
+python3 -B tools/verify_vsix.py
+code --install-extension dist/dalil-mentor-0.2.4.vsix
 ```
 
 [VS Code installation guide](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix). To launch a development window or check local previews, manual replies, stale code and cancellation with no model request, use the following on macOS.

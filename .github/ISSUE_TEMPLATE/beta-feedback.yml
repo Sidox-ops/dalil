@@ -1,0 +1,55 @@
+name: Beta feedback
+description: Tell us how far you got, even if you stopped during setup.
+title: "[Beta] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Leave out code, prompts, logs, screenshots, secrets and personal paths.
+        For sensitive reports, follow [SECURITY.md](https://github.com/Sidox-ops/dalil/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Dalil version
+      placeholder: "Skill ZIP, checkout revision or VS Code extension version"
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Skill host or VS Code mode
+      options:
+        - Skill with Codex
+        - Skill with Claude Code
+        - Skill with Hermes
+        - VS Code with Copier-coller
+        - VS Code with Codex
+        - VS Code with Claude Code
+        - VS Code with Hermes
+        - Undecided or other
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Furthest step reached
+      options: [Setup, First request, Review, Correction]
+    validations:
+      required: true
+  - type: textarea
+    id: learning
+    attributes:
+      label: What did you understand or change?
+  - type: textarea
+    id: friction
+    attributes:
+      label: Where did you get stuck?
+  - type: textarea
+    id: return
+    attributes:
+      label: What would bring you back?
